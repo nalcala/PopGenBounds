@@ -255,7 +255,7 @@ plot_mean_stats <- function(mean_stats_list, sample_order){
         grepl("^D", Statistic)   ~ "D"
       ),
       Metric = factor(Metric, levels = c("FST", "GST", "D")),
-      Normalized = grepl("norm", Statistic)
+      Normalized = ifelse(grepl("norm", Statistic), "YES", "NO")
     )
   print(head(mean_stats_long_combined))
   # Define the order of metrics as you want them in the legend
