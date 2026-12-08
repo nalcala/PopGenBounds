@@ -16,9 +16,16 @@ library(writexl)          # install.packages("writexl") if needed
 
 experiments <- names(res_ccf)
 stats_diff  <- c("FST", "G'ST", "D")
-stat_labels <- list("FST"  = expression(bolditalic(F[ST])),
-                    "G'ST" = expression(bolditalic(G*minute[ST])),
-                    "D"    = expression(bolditalic(D)))
+stats_norm  <- c("FST_norm", "G'ST_norm", "D_norm")
+
+stat_labels <- list("FST"       = expression(bolditalic(F[ST])),
+                    "G'ST"      = expression(bolditalic(G*minute[ST])),
+                    "D"         = expression(bolditalic(D)),
+                    "FST_norm"  = expression(bolditalic(F[ST])*bold(" (norm.)")),
+                    "G'ST_norm" = expression(bolditalic(G*minute[ST])*bold(" (norm.)")),
+                    "D_norm"    = expression(bolditalic(D)*bold(" (norm.)")))
+
+dir_out <- "C:/Users/limy/OneDrive - International Agency for Research on Cancer/Documents/NoahCollab/code/output/organoids"
 
 
 # ===============================================================
@@ -33,36 +40,209 @@ caterpillar_ccf <- function(res, stat, y_label, ylim = c(0, 1)) {
   ggplot(f, aes(x = rank, y = value, ymin = value_lower, ymax = value_upper)) +
     geom_linerange(colour = "grey70", linewidth = 0.2) +
     geom_point(size = 0.2) +
-    geom_hline(yintercept = m$value, colour = "red", linetype = "dashed", linewidth = 0.4) +
+    #geom_hline(yintercept = m$value, colour = "red", linetype = "dashed", linewidth = 0.4) +
     labs(x = "Loci (ranked)", y = y_label) +
     coord_cartesian(ylim = ylim) +
     theme_bw()
 }
 
 # panels in row order: all FST panels, then all G'ST panels, then all D panels
-panels <- unlist(lapply(stats_diff, function(s)
-  lapply(experiments, function(e) caterpillar_ccf(res_ccf[[e]], s, stat_labels[[s]]))),
-  recursive = FALSE)
+make_caterpillar_fig <- function(stats) {
 
-# experiment names as column titles, on the top row only
-n <- length(experiments)
-for (j in seq_len(n)) {
-  e <- experiments[j]
-  panels[[j]] <- panels[[j]] +
-    ggtitle(e) +
-    theme(plot.title = element_text(size = 10, face = "bold", hjust = 0.5))
+  panels <- unlist(lapply(stats, function(s)
+    lapply(experiments, function(e) caterpillar_ccf(res_ccf[[e]], s, stat_labels[[s]]))),
+    recursive = FALSE)
+
+  # experiment names as column titles, on the top row only
+  n <- length(experiments)
+  for (j in seq_len(n)) {
+    e <- experiments[j]
+    panels[[j]] <- panels[[j]] +
+      ggtitle(e) +
+      theme(plot.title = element_text(size = 10, face = "bold", hjust = 0.5))
+  }
+
+  wrap_plots(panels, ncol = n) + plot_layout(axes = "collect") &
+    scale_y_continuous(labels = function(x) format(x, drop0trailing = TRUE))
 }
 
-fig_caterpillar <- wrap_plots(panels, ncol = n) +
-  plot_layout(axes = "collect") &
-  scale_y_continuous(labels = function(x) format(x, drop0trailing = TRUE))
-fig_caterpillar
+fig_caterpillar      <- make_caterpillar_fig(stats_diff)
+fig_caterpillar_norm <- make_caterpillar_fig(stats_norm)
 
+n <- length(experiments)
 ggsave(file.path(dir_out, "figures/Fig_caterpillar_organoids.pdf"), fig_caterpillar,
+       width = 1.6 * n, height = 1.6 * 3)
+
+ggsave(file.path(dir_out, "figures/Fig_caterpillar_organoids_norm.pdf"), fig_caterpillar_norm,
        width = 1.6 * n, height = 1.6 * 3)
 # ===============================================================
 # 2. Bounds plots (ggbounds_raw): one row per experiment
 # ===============================================================
+
+# ---- settings: column order and titles, as in the paper ----
+experiments   <- c("LNET6", "SINET8", "SINET9", "LNET10", "LCNEC3", "LCNEC4", "PANEC1")
+sample_titles <- c(LNET6 = "LNET6T", SINET8 = "SINET8M", SINET9 = "SINET9M", LNET10 = "LNET10T",
+                   LCNEC3 = "LCNEC3T", LCNEC4 = "LCNEC4T", PANEC1 = "PANEC1T")
+n <- length(experiments)
+
+# ---- helper: arrange 3-panel lists (one per experiment) into a 3-row block ----
+make_block <- function(plot_lists, x_limits = c(0, 1)) {
+  for (e in experiments) {
+    plot_lists[[e]][[1]] <- plot_lists[[e]][[1]] + ggtitle(sample_titles[[e]]) +
+      theme(plot.title = element_text(size = 10, face = "bold", hjust = 0.5))
+  }
+  panels <- c(lapply(experiments, function(e) plot_lists[[e]][[1]]),   # FST row
+              lapply(experiments, function(e) plot_lists[[e]][[2]]),   # G'ST row
+              lapply(experiments, function(e) plot_lists[[e]][[3]]))   # D row
+
+  wrap_plots(panels, ncol = n) + plot_layout(guides = "collect", axes = "collect") &
+    coord_cartesian(xlim = x_limits, ylim = c(0, 1), expand = FALSE) &
+    scale_x_continuous(labels = function(x) format(x, drop0trailing = TRUE)) &
+    scale_y_continuous(labels = function(x) format(x, drop0trailing = TRUE)) &
+    theme(legend.position = "bottom")
+}
+
+# ---- (a) raw statistics, with bootstrap crosshair ----
+# ---- SEM table for one experiment, in the format ggbounds_raw() expects ----
+sem_ci <- function(e, stats = c("M", "FST", "G'ST", "D")) {
+  t <- sem_ccf[sem_ccf$experiment == e & sem_ccf$statistic %in% stats, ]
+  data.frame(statistic   = t$statistic,
+             value       = t$value,
+             value_lower = t$value - t$SEM_loci,
+             value_upper = t$value + t$SEM_loci)
+}
+
+bounds_list <- lapply(experiments, function(e) {
+  est <- res_ccf[[e]]$estimate
+  get <- function(s) est$value[est$statistic == s]
+  ggbounds_raw(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
+               K = prep[[e]]$K, ci = sem_ci(e),
+               ci_style = "cross", mean_style = "bound", mean_linetype = "dashed",
+               mean_linewidth = 0.6, mean_point_size = 2.5,
+               ci_color = "red", ci_linewidth = 0.6, ci_cap = 0.05,
+               density_colors = TRUE, show_colorbar = FALSE)
+})
+names(bounds_list) <- experiments
+#bounds_list <- lapply(bounds_list, function(l) lapply(l, drop_mean_point))
+
+fig_raw <- make_block(bounds_list, x_limits = c(0, 1))
+
+# ---- (b) normalised statistics, from the raw values ----
+add_sem_bar <- function(p, x, y, se_x, se_y, colour = "red", linewidth = 0.6, cap = 0.05) {
+  p +
+    geom_errorbar(data = data.frame(x = x, ymin = y - se_y, ymax = y + se_y),        # vertical: statistic
+                  aes(x = x, ymin = ymin, ymax = ymax), inherit.aes = FALSE,
+                  colour = colour, linewidth = linewidth, width = cap) +
+    geom_errorbar(data = data.frame(y = y, xmin = x - se_x, xmax = x + se_x),        # horizontal: M
+                  aes(y = y, xmin = xmin, xmax = xmax), inherit.aes = FALSE,
+                  colour = colour, linewidth = linewidth, width = cap, orientation = "y")
+}
+
+norm_stats <- c("FST_norm", "G'ST_norm", "D_norm")
+
+norm_list <- lapply(experiments, function(e) {
+  est <- res_ccf[[e]]$estimate
+  get <- function(s) est$value[est$statistic == s]
+  panels <- ggbounds_norm(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
+                K = prep[[e]]$K, mean_point_size = 2.5, mean_linewidth=0.6, show_colorbar = TRUE)
+
+  t <- sem_ccf[sem_ccf$experiment == e, ]
+  mean_M <- t$value[t$statistic == "M"]
+  sem_M  <- t$SEM_loci[t$statistic == "M"]
+  for (k in seq_along(norm_stats)) {
+    s <- norm_stats[k]
+    panels[[k]] <- add_sem_bar(panels[[k]], x = mean_M, y = t$value[t$statistic == s],
+                               se_x = sem_M, se_y = t$SEM_loci[t$statistic == s])
+  }
+  panels
+})
+names(norm_list) <- experiments
+
+fig_norm <- make_block(norm_list, x_limits = c(0.5, 1))
+
+# ---- combined figure ----
+fig_all <- (fig_raw + labs(tag = "(a)")) / (fig_norm + labs(tag = "(b)"))
+
+# tag only the first plot
+fig_raw[[1]]  <- fig_raw[[1]]  + labs(tag = "(a)")
+fig_norm[[1]] <- fig_norm[[1]] + labs(tag = "(b)")
+
+fig_all <- fig_raw / fig_norm
+
+fig_all
+
+ggsave(file.path(dir_out, "figures/Fig_organoids_raw_norm_SEM_1.svg"), fig_all,
+       width = 1.6 * n, height = 1.6 * 6 + 1)
+ggsave(file.path(dir_out, "figures/Fig_organoids_raw_norm_SEM_1.pdf"), fig_all,
+       width = 1.6 * n, height = 1.6 * 6 + 1)
+
+
+## -----  generate empty plots for paper -----------------
+drop_loci_points <- function(p) {
+  is_density <- vapply(p$layers, function(l) inherits(l$stat, "StatPointdensity"), logical(1))
+  p$layers <- p$layers[!is_density]
+  p
+}
+
+# raw statistics: remove the loci points
+bounds_list_empty <- lapply(bounds_list, function(l) lapply(l, drop_loci_points))
+fig_raw_empty     <- make_block(bounds_list_empty, x_limits = c(0, 1))
+
+# normalised statistics: remove the loci points
+norm_list_empty <- lapply(norm_list, function(l) lapply(l, drop_loci_points))
+fig_norm_empty  <- make_block(norm_list_empty, x_limits = c(0.5, 1))
+
+# both blocks together, in the same layout as the full figure
+#fig_all <- (fig_raw + labs(tag = "(a)")) / (fig_norm + labs(tag = "(b)"))
+
+# tag only the first plot
+fig_raw_empty[[1]]  <- fig_raw_empty[[1]]  + labs(tag = "(a)")
+fig_norm_empty[[1]] <- fig_norm_empty[[1]] + labs(tag = "(b)")
+
+fig_all_empty <- fig_raw_empty / fig_norm_empty
+fig_all_empty
+
+fig_all_annot <- fig_all_empty &
+  theme(panel.grid       = element_blank(),                      # grey grid lines
+        #panel.border     = element_blank(),                      # panel frames
+        panel.background = element_rect(fill = "transparent", colour = NA),
+        plot.background  = element_rect(fill = "transparent", colour = NA))
+        #axis.ticks       = element_line(colour = "transparent"),
+        #axis.text        = invisible,                            # tick labels: invisible, but keep their space
+        #axis.title       = invisible,
+        #plot.title       = invisible,                            # column titles
+        #plot.tag         = invisible)                            # (a)/(b) tags
+fig_all_annot
+
+ggsave(file.path(dir_out, "figures/Fig_organoids_distrib_empty.svg"), fig_all_annot,
+       width = 1.6 * n, height = 1.6 * 6)
+
+## -----  generate plots without anotations for paper -----------------
+
+keep_loci_points <- function(p, keep_bound = TRUE) {
+  is_density <- vapply(p$layers, function(l) inherits(l$stat, "StatPointdensity"), logical(1))
+  is_bound   <- vapply(p$layers, function(l) inherits(l$geom, "GeomLine"), logical(1))
+  p$layers <- p$layers[is_density | (keep_bound & is_bound)]
+  p
+}
+
+bounds_list_points <- lapply(bounds_list, function(l) lapply(l, keep_loci_points))
+norm_list_points   <- lapply(norm_list,   function(l) lapply(l, keep_loci_points))
+
+fig_raw_points  <- make_block(bounds_list_points, x_limits = c(0, 1))
+fig_norm_points <- make_block(norm_list_points,   x_limits = c(0.5, 1))
+
+fig_raw_points[[1]]  <- fig_raw_points[[1]]  + labs(tag = "(a)")
+fig_norm_points[[1]] <- fig_norm_points[[1]] + labs(tag = "(b)")
+
+fig_all_points <- fig_raw_points / fig_norm_points
+fig_all_points
+
+ggsave(file.path(dir_out, "figures/Fig_organoids_raw_norm_points_only.svg"), fig_all_points,
+       width = 1.6 * n, height = 1.6 * 6+1)
+
+
+
 # one ggbounds_raw() call per experiment: returns list(FST panel, G'ST panel, D panel)
 bounds_list <- lapply(experiments, function(e) {
   est <- res_ccf[[e]]$estimate
@@ -71,7 +251,7 @@ bounds_list <- lapply(experiments, function(e) {
                K = prep[[e]]$K, ci = res_ccf[[e]]$mean,
                ci_style = "cross", mean_style = "crosshair",
                ci_linewidth = 0.5, ci_cap = 0.03,
-               density_colors = TRUE, show_colorbar = FALSE)
+               density_colors = TRUE, show_colorbar = TRUE)
 })
 names(bounds_list) <- experiments
 

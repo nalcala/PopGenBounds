@@ -5,17 +5,22 @@ library(PopGenBounds)
 
 ## Load data ----
 dir_data <- "C:/Users/limy/OneDrive - International Agency for Research on Cancer/Documents/NoahCollab/code/MS_panNEN_organoids/data"
-organoids_ccf_data <- get(load(file.path(dir_data, "Organoids_CCF_clusters_dataset_fracs_list.RData")))
-load(file.path(dir_data, "Organoids_CNV_tables.RData"))
+#load(file.path(dir_data, "Organoids_CNV_tables.RData"))
+load(file.path(dir_data, "Organoids_CCF_clusters_dataset_fracs_list.RData"))
+organoids_ccf_data <- dataset_fracs_list
 
 data_3pop <- organoids_ccf_data[c("LCNEC4", "PANEC1")]
 data_2pop <- organoids_ccf_data[c("SINET8", "SINET9", "LNET6", "LNET10", "LCNEC3")]
 head(data_3pop[[1]])
 
+## Select samples for analysis ----
+selected <- c("SINET8", "SINET9", "LNET6", "LNET10", "LCNEC3", "LCNEC4", "PANEC1")
+data_samples <- organoids_ccf_data[selected]
+
 data_2pop <- unparse_columns(data_2pop)
 data_3pop <- unparse_columns(data_3pop)
 
-# example of CCF_clonality data for one experiment
+### example of CCF_clonality data for one experiment ------
 df_LCNEC4 <- read.delim(file.path(dir_data, "small_variants_CCFs/LCNEC4_annotatedvariants_CCF_clonality.tsv"))
 head(df_LCNEC4)
 dim(df_LCNEC4)

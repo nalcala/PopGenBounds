@@ -6,6 +6,7 @@ output: html_document
 ```{r setup}
 library(PopGenBounds)
 library(patchwork)
+library(dplyr)
 
 dir_data <- "C:/Users/limy/OneDrive - International Agency for Research on Cancer/Documents/NoahCollab/code/MS_panNEN_organoids/data"
 dir_out <- "C:/Users/limy/OneDrive - International Agency for Research on Cancer/Documents/NoahCollab/code/output"
@@ -78,13 +79,40 @@ depth_tab <- do.call(rbind, lapply(names(prep), function(e) {
              DP_min     = apply(DP, 2, min),
              DP_median  = apply(DP, 2, median),
              DP_mean    = round(apply(DP, 2, mean), 1),
+             DP_var     = round(apply(DP, 2, var), 1),
+             DP_mad     = round(apply(DP, 2, mad), 1),
              DP_max     = apply(DP, 2, max),
              row.names  = NULL)
 }))
 depth_tab
 
 median(depth_tab$DP_median)
+
+all_DP <- unlist(lapply(prep, function(p) as.matrix(p$data[, p$dp_cols])), use.names = FALSE)
+
+
 ```
+
+```{r}
+c(n    = length(all_DP),
+  mean = mean(all_DP),
+  var  = var(all_DP),
+  sd   = sd(all_DP),
+  min = min(all_DP),
+  max = max(all_DP),
+  median = median(all_DP),
+  mad = mad(all_DP))
+```
+
+
+```{r}
+e <- "LCNEC4"
+dp_lcnec4 <- prep[["LCNEC4"]]$data[, prep[["LCNEC4"]]$dp_cols]
+
+dp_sinet9 <- prep[["SINET9"]]$data[, prep[["SINET9"]]$dp_cols]
+
+```
+
 
 ## compare with old computation strategy
 ```{r}
@@ -123,17 +151,42 @@ res_ccf <- lapply(names(prep), function(e) {
 })
 names(res_ccf) <- names(prep)
 ```
-## Save results
+## Save bootstrap distribution
 ```{r}
-saveRDS(list(prep = prep, res = res_ccf), file.path(dir_out, "organoids/organoids_bootstrap_B1000.rds"))
+saveRDS(list(prep = prep, res = res_ccf), file.path(dir_out, "organoids/organoids_bootstrap_norm_B1000.rds"))
 ```
 
-## Load results
+## Load bootstrap distribution
 ```{r}
-saved   <- readRDS(file.path(dir_out, "organoids/bootstrap_objects/organoids_bootstrap_B1000.rds"))
+saved   <- readRDS(file.path(dir_out, "organoids/bootstrap_objects/organoids_bootstrap_norm_B1000.rds"))
 
 prep    <- saved$prep
 res_ccf <- saved$res
+```
+
+```{r check normalized values}
+p <- prep$LCNEC4
+
+freq_list        <- make_popgen_input(p$data[, p$ccf_cols])   # one frequency matrix per locus
+Diff_loci_LCNEC4 <- lapply(freq_list, Diff)                   # Diff() applied to each locus
+
+#length(Diff_loci_LCNEC4)        # number of loci, same as nrow(p$data)
+#Diff_loci_LCNEC4[[1]]           # the result for the first locus
+
+cm <- compute_mean_stats(Diff_loci_LCNEC4, K = p$K)    # previous normalization
+m  <- res_ccf$LCNEC4$mean
+
+c(cm$FST_norm_mean, m$value[m$statistic == "FST_norm"])          # identical
+c(cm$GST_norm_mean, m$value[m$statistic == "G'ST_norm"])
+```
+```{r check CI for normalized statistics}
+e   <- "LCNEC4"
+est <- res_ccf[[e]]$estimate
+f   <- est[est$statistic == "FST_norm" & !is.na(est$value), ]
+M   <- est$value[est$statistic == "M"][f$locus]
+
+plot(M, f$value_upper - f$value_lower, pch = 16, cex = 0.4,
+     xlab = "M", ylab = "CI width of FST_norm")
 ```
 
 
@@ -180,7 +233,6 @@ caterpillar_ccf <- function(res, stat, y_label, ylim = NULL) {
   ggplot(f, aes(x = rank, y = value, ymin = value_lower, ymax = value_upper)) +
     geom_linerange(colour = "grey70", linewidth = 0.15) +
     geom_point(size = 0.3) +
-    geom_hline(yintercept = m$value, colour = "red", linetype = "dashed", linewidth = 0.4) +
     labs(x = paste0("Loci (ranked by ", stat, ")"), y = y_label) +
     coord_cartesian(ylim = ylim) +
     theme_bw()
@@ -241,6 +293,8 @@ add_boot <- function(plot, stat) {
 
 add_boot(gg[[1]], "FST") + add_boot(gg[[2]], "G'ST") + add_boot(gg[[3]], "D")
 ```
+
+
 ```{r effect of one replicate}
 p   <- prep$LCNEC4
 CCF <- as.matrix(p$data[, p$ccf_cols])
@@ -271,7 +325,7 @@ add_moves <- function(plot, obs_mat, boot_mat, stat) {
   plot
 }
 
-add_moves(add_boot(gg[[1]], rep1, "FST"), obs, rep1, "FST") +
+p <- add_moves(add_boot(gg[[1]], rep1, "FST"), obs, rep1, "FST") +
   add_moves(add_boot(gg[[2]], rep1, "G'ST"), obs, rep1, "G'ST") +
   add_moves(add_boot(gg[[3]], rep1, "D"), obs, rep1, "D")
 ```
@@ -339,9 +393,11 @@ ggplot(joint_df, aes(x = parent, y = pdto)) +
 
 
 # Standard error
+
+## SEM over all loci
 ```{r}
 sem <- function(x) { x <- x[!is.na(x)]; sd(x) / sqrt(length(x)) }
-stats <- c("M", "FST", "G'ST", "D")
+stats <- c("M", "FST", "G'ST", "D", "FST_norm", "G'ST_norm", "D_norm")
 
 sem_ccf <- do.call(rbind, lapply(names(res_ccf), function(e) {
   est <- res_ccf[[e]]$estimate
@@ -351,7 +407,7 @@ sem_ccf <- do.call(rbind, lapply(names(res_ccf), function(e) {
                K          = prep[[e]]$K,
                n_loci     = sum(!is.na(x)),
                statistic  = s,
-               mean       = mean(x, na.rm = TRUE),
+               value       = mean(x, na.rm = TRUE),
                SEM_loci   = sem(x))
   }))
 }))
@@ -359,12 +415,12 @@ sem_ccf
 ```
 
 ```{r}
-stats <- c("M", "FST", "G'ST", "D")
+stats <- c("M", "FST", "G'ST", "D", "FST_norm", "G'ST_norm", "D_norm")
 sapply(stats, function(s) summary(sem_ccf[sem_ccf$statistic==s,]$SEM_loci))
 ```
 
 
-#### Cluster SEM option
+## Cluster SEM option
 ```{r}
 sem <- function(x) { x <- x[!is.na(x)]; sd(x) / sqrt(length(x)) }
 
@@ -401,6 +457,47 @@ se_tab$LCNEC4
 ```
 
 
+## Plot SEM for Figure 8
+```{r}
+
+plot_mean_stats_sem <- function(tab_mean, sample_order) {
+
+  df <- tab_mean %>%
+    filter(statistic %in% c("FST", "G'ST", "D", "FST_norm", "G'ST_norm", "D_norm")) %>%
+    mutate(Metric     = factor(sub("_norm$", "", statistic), levels = c("FST", "G'ST", "D")),
+           Normalized = ifelse(grepl("_norm$", statistic), "YES", "NO"),
+           Sample     = factor(experiment, levels = sample_order))
+
+  dodge <- position_dodge(width = 0)
+
+  ggplot(df, aes(x = Sample, y = value, color = Metric, linetype = Normalized,
+                 group = interaction(Metric, Normalized))) +
+    geom_line(linewidth = 0.4, position = dodge) +
+    geom_errorbar(aes(ymin = value - SEM_loci, ymax = value + SEM_loci),
+                  width = 0.2, linewidth = 0.3, linetype = "solid", position = dodge) +
+    geom_point(size = 1, position = dodge) +
+    theme_bw() +
+    labs(x = "", y = "Mean value", color = "Statistic", linetype = "Normalized") +
+    theme(axis.text.x  = element_text(angle = 45, hjust = 1, size = 12, color = "black"),
+          axis.text.y  = element_text(size = 11),
+          legend.title = element_text(face = "bold"),
+          legend.text  = element_text(size = 11)) +
+    scale_color_manual(values = c("FST" = "#C93842", "G'ST" = "#2678B3", "D" = "#65A856"),
+                       labels = c(expression(italic(F[ST])), expression(italic(G*"'"[ST])),
+                                  expression(italic(D)))) +
+    scale_linetype_manual(values = c("NO" = "dotted", "YES" = "solid"))
+}
+
+sample_order <- c("LNET6", "SINET8", "SINET9", "LNET10", "LCNEC3", "LCNEC4", "PANEC1")
+p_mean <- plot_mean_stats_sem(sem_ccf, sample_order)
+p_mean
+```
+
+```{r save plot}
+ggsave(file.path(dir_out, "organoids/figures/Fig8_mean_stats_SEM_very_small_points.pdf"),
+       plot = p_mean,
+       height = 3.5, width = 6)
+```
 
 
 
