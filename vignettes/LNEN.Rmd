@@ -157,7 +157,7 @@ LCNEC10_combined_plot
 PANEC1_combined_plot
 ```
   
-  Alternatively, for K=3 one can visualize all the computed differentiation statistics: for all subpopulations and for each pair of subpopulations. This can be achieved with plot_stats_3subpop function.
+Alternatively, for K=3 one can visualize all the computed differentiation statistics: for all subpopulations and for each pair of subpopulations. This can be achieved with plot_stats_3subpop function.
 
 ```{r plot stats for 3 subpops}
 PANEC1_combined_plot2 <- plot_stats_3subpop(PANEC1_Diff_loci, PANEC1_subpop_names)
@@ -165,8 +165,6 @@ PANEC1_combined_plot2 <- plot_stats_3subpop(PANEC1_Diff_loci, PANEC1_subpop_name
 ```
 
 ## Comparison of \(F_{ST}\), \(G'_{ST}\) and \(D\) ranges for available samples. 
-
-
 
 ```{r plot mean diff stats}
 # define samples to include in the plot

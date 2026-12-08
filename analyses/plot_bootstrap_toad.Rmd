@@ -117,7 +117,7 @@ caterpillar_loci <- function(res, stat, y_label, ylim = NULL) {
     #geom_hline(yintercept = m$value, colour = "red", linetype = "dashed", linewidth = 0.4) +
     geom_linerange(colour = "grey60", linewidth = 0.8) +
     geom_point(size = 1.5) +
-    labs(x = paste("Loci (ranked by", stat, ")"), y = y_label) +
+    labs(x = "Loci", y = y_label) +
     theme_bw() +
     theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
     coord_cartesian(ylim = ylim)
@@ -129,6 +129,7 @@ p_gpst <- caterpillar_loci(res, "G'ST", expression(bolditalic(G*minute[ST])), yl
 p_d    <- caterpillar_loci(res, "D",    expression(bolditalic(D)),            ylim = c(0, 1))
 
 toad_caterpilar <- p_fst + p_gpst + p_d
+toad_caterpilar
 
 #ggsave(file.path(dir_output, "toad/figures/Fig_caterpillar_toad_global.pdf"), toad_caterpilar,
 #       width = 8, height = 2.8)
@@ -154,8 +155,8 @@ sem_tab <- do.call(rbind, lapply(stats, function(s) {
 }))
 sem_tab
 
-sem_tab$value_lower[sem_tab$statistic == "M"] <- sem_tab$value[sem_tab$statistic == "M"]
-sem_tab$value_upper[sem_tab$statistic == "M"] <- sem_tab$value[sem_tab$statistic == "M"]
+#sem_tab$value_lower[sem_tab$statistic == "M"] <- sem_tab$value[sem_tab$statistic == "M"]
+#sem_tab$value_upper[sem_tab$statistic == "M"] <- sem_tab$value[sem_tab$statistic == "M"]
 
 gg <- ggbounds_raw(M = get_g("M"), FST = get_g("FST"), GpST = get_g("G'ST"), D = get_g("D"),
                    K = 47, ci = sem_tab, ci_style = "cross", mean_style = "bound", mean_linetype = "dotted",
@@ -175,7 +176,6 @@ sem_tab[, c("statistic", "sem")]
 ## Plot statistics distributions and bootstrap CI for pairwise comparison
 
 ```{r, fig.width = 7, fig.height = 2.3}
-
 pts <- do.call(rbind, res_pw$estimate)                 # all loci and pairs
 get <- function(s) pts$value[pts$statistic == s]
 
@@ -192,6 +192,7 @@ gg_pairs
 
 #ggsave(filename = "../vignettes/Toad_files/figures/Fig_toad_pairwise_boot.svg", gg_pairs, height = 2.3,width=2.5*3)
 ```
+
 ```{r, with mono loci, fig.width = 7, fig.height = 2.5}
 
 pts <- do.call(rbind, res_pw$estimate)                 # all loci and pairs
@@ -205,6 +206,17 @@ gg_pairs <- (ggtoad_pw[[1]] + guides(color = "none")) +
              ggtoad_pw[[3]]
 gg_pairs
 ```
+
+#### Check NA values tht are removed from the plots (M=1)
+```{r}
+pts_M   <- pts[pts$statistic == "M", ]           # one row per pair-locus combination, same order as get("M")
+removed <- pts_M[is.na(pts_M$value), c("locus", "pop1", "pop2")]
+
+nrow(removed)              # 1188
+head(removed)              # first excluded combinations
+table(removed$locus)       # how many per locus (mostly 1A and F22)
+```
+
 ## Caterpillar plots for pairwise bootstrap
 ```{r, fig.width = 8, fig.height = 2.8}
 caterpillar <- function(tab, stat, y_label, ylim) {
@@ -214,7 +226,7 @@ caterpillar <- function(tab, stat, y_label, ylim) {
   ggplot(f, aes(x = rank, y = value, ymin = value_lower, ymax = value_upper)) +
     geom_linerange(colour = "grey60") +
     geom_point(size = 0.4) +
-    labs(x = paste("Population pairs (ranked by", stat,")"), y = y_label) +
+    labs(x = "Population pairs", y = y_label) +
     theme_bw() +
     coord_cartesian(ylim = ylim)
 }
@@ -224,6 +236,7 @@ p_gpst <- caterpillar(res_pw$mean, "G'ST", expression(bolditalic(G*minute[ST])),
 p_d    <- caterpillar(res_pw$mean, "D",    expression(bolditalic(D)), ylim = c(0, 1))
 
 toad_pw_cat <- p_fst + p_gpst + p_d
+toad_pw_cat
 
 #ggsave(file.path(dir_output, "toad/figures/Fig_caterpillar_toad_pairwise.pdf"), toad_pw_cat,
 #       width = 8, height = 2.8)
@@ -256,10 +269,12 @@ se_tab_pw <- do.call(rbind, lapply(stats, function(s) {
 }))
 
 # no bar for M
-is_m <- se_tab_pw$statistic == "M"
-se_tab_pw$value_lower[is_m] <- se_tab_pw$value_upper[is_m] <- se_tab_pw$value[is_m]
+#is_m <- se_tab_pw$statistic == "M"
+#se_tab_pw$value_lower[is_m] <- se_tab_pw$value_upper[is_m] <- se_tab_pw$value[is_m]
 se_tab_pw
 ```
+
+
 ```{r}
 
 gg_pw <- ggbounds_raw(M = get("M"), FST = get("FST"),
@@ -295,7 +310,7 @@ fig_cat <- toad_pw_cat / toad_caterpilar +
   theme(plot.tag = element_text(size = 14))
 fig_cat
 
-ggsave(file.path(dir_output, "toad/figures/figure paper/Fig_caterpillar_toad.pdf"), fig_cat,
+ggsave(file.path(dir_output, "toad/figures/figure_paper/Fig_caterpillar_toad.pdf"), fig_cat,
        width = 8, height = 4.8)
 ```
 
@@ -309,12 +324,14 @@ ggsave(file.path(dir_output, "toad/figures/figure paper/Fig_caterpillar_toad.png
 ```{r}
 fig_sem <- toad_pw_plot / toad_global_plot +
   plot_annotation(tag_levels = "a", tag_prefix = "(", tag_suffix = ")") &
-  theme(plot.tag = element_text(size = 10, face = "bold"))
+  theme(plot.tag = element_text(size = 12))
 fig_sem
 
-ggsave(file.path(dir_output, "toad/figures/figure_paper/Fig_bounds_sem_toad.pdf"), fig_sem,
-       width = 7, height = 4.5)
+ggsave(file.path(dir_output, "toad/figures/figure_paper/Fig_bounds_sem_toad2.pdf"), fig_sem,
+       width = 7, height = 4.1)
 ```
+
+
 ```{r}
 ggsave(file.path(dir_output, "toad/figures/figure_paper/Fig_bounds_sem_toad.png"), fig_sem,
        width = 7, height = 4.5, dpi = 300)
