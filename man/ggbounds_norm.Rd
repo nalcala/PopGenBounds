@@ -4,7 +4,16 @@
 \alias{ggbounds_norm}
 \title{Plots differentiation statistics normalized by their maximal values at corresponding M}
 \usage{
-ggbounds_norm(M, FST, GpST = NULL, D = NULL, K = 2, show_colorbar = FALSE)
+ggbounds_norm(
+  M,
+  FST,
+  GpST = NULL,
+  D = NULL,
+  K = 2,
+  mean_point_size = 2,
+  mean_linewidth = 0.8,
+  show_colorbar = FALSE
+)
 }
 \arguments{
 \item{M}{Numeric vector of \eqn{M} values, one per locus.}
@@ -16,6 +25,10 @@ ggbounds_norm(M, FST, GpST = NULL, D = NULL, K = 2, show_colorbar = FALSE)
 \item{D}{Optional numeric vector of Jost's \eqn{D} values.}
 
 \item{K}{Number of populations.}
+
+\item{mean_linewidth}{Width of the segment marking the mean of M,
+drawn up to the boundary. Ignored when \code{mean_style = "crosshair"}.
+Default is 0.6.}
 
 \item{show_colorbar}{Logical; if \code{TRUE}, show the colour bar for the
 relative point density (only used when \code{density_colors = TRUE}).}
