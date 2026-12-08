@@ -8,6 +8,7 @@
 #' @param output_folder An output directory in str format.
 #'
 #' @returns None
+#' @importFrom svglite svglite
 #' @export
 #'
 save_plots <- function(subpop_names, combined_plot, output_folder, type="stats", K=2) {

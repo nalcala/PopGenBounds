@@ -19,6 +19,8 @@
 #'   density relative to the maximum (0-1, with a viridis scale). If `FALSE`,
 #'   colour by the raw density and set no colour scale, so that a common scale
 #'   can be added to several plots.
+#' @param density_limits Optional limits of the density colour scale, e.g. `c(0, 1)`; `NULL` (default) uses the data range.
+#' @param mean_point_size Size of the red point marking the mean.
 #' @param point_color Colour of the points when `density_colors = FALSE`.
 #' @param ci Optional data frame with columns `statistic`, `value_lower` and
 #'   `value_upper`, e.g. the `mean` element of [boot_stat()]. If `NULL`

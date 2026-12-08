@@ -50,6 +50,8 @@ density relative to the maximum (0-1, with a viridis scale). If \code{FALSE},
 colour by the raw density and set no colour scale, so that a common scale
 can be added to several plots.}
 
+\item{density_limits}{Optional limits of the density colour scale, e.g. \code{c(0, 1)}; \code{NULL} (default) uses the data range.}
+
 \item{point_color}{Colour of the points when \code{density_colors = FALSE}.}
 
 \item{ci}{Optional data frame with columns \code{statistic}, \code{value_lower} and
@@ -66,6 +68,8 @@ e.g. \code{"solid"} (default), \code{"dashed"} or \code{"dotted"}.}
 \item{mean_linewidth}{Width of the segment marking the mean of M,
 drawn up to the boundary. Ignored when \code{mean_style = "crosshair"}.
 Default is 0.6.}
+
+\item{mean_point_size}{Size of the red point marking the mean.}
 
 \item{ci_style}{How to draw the intervals: \code{"bands"} (shaded bands across
 the plot) or \code{"cross"} (crossed error bars centred on the intervals).}

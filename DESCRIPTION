@@ -20,6 +20,7 @@ Imports:
     tibble,
     tidyr,
     patchwork,
+    scales,
     svglite,
     glue
 Suggests:

@@ -34,7 +34,9 @@ the bias estimated by the bootstrap).}
 
 \item{value_col}{Name of the column of the \code{stat_fun} output that holds the
 statistic values (default \code{"value"}). Confidence intervals, bias and
-bias-corrected values are computed for this column#' @param label_col Column of the \code{stat_fun} output naming the statistics.}
+bias-corrected values are computed for this column.}
+
+\item{label_col}{Column of the \code{stat_fun} output naming the statistics.}
 
 \item{keep_boot}{If \code{TRUE}, also return the bootstrap values.}
 

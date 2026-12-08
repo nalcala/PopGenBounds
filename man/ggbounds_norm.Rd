@@ -26,6 +26,8 @@ ggbounds_norm(
 
 \item{K}{Number of populations.}
 
+\item{mean_point_size}{Size of the red point marking the mean.}
+
 \item{mean_linewidth}{Width of the segment marking the mean of M,
 drawn up to the boundary. Ignored when \code{mean_style = "crosshair"}.
 Default is 0.6.}

@@ -237,6 +237,7 @@ plot_mean_stats_sep <- function(mean_stats_list, sample_order){
 #'
 #' @return A \code{ggplot} object representing the comparison of
 #' mean values of the differentiation statistics.
+#' @importFrom dplyr mutate case_when
 #' @export
 plot_mean_stats <- function(mean_stats_list, sample_order){
   mean_stats_df <- bind_rows(lapply(mean_stats_list, as_tibble), .id = "Sample")

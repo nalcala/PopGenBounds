@@ -30,7 +30,8 @@
 #'   the bias estimated by the bootstrap).
 #' @param value_col Name of the column of the `stat_fun` output that holds the
 #'   statistic values (default `"value"`). Confidence intervals, bias and
-#'   bias-corrected values are computed for this column#' @param label_col Column of the `stat_fun` output naming the statistics.
+#'   bias-corrected values are computed for this column.
+#' @param label_col Column of the `stat_fun` output naming the statistics.
 #' @param keep_boot If `TRUE`, also return the bootstrap values.
 #' @param ... Further arguments passed to `stat_fun`.
 #'
