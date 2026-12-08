@@ -1,4 +1,4 @@
-#' Computes mean values and normalized mean valuesof FST, G'ST and D
+#' Computes mean values and normalized mean values of FST, G'ST and D
 #' statistics over all loci in a given sample.
 #'
 #' @param Diff_loci A list of matrices containing values of differentiation statistics FST, G'ST, D
@@ -122,6 +122,9 @@ get_mean_stats <- function(data_frame_list, sample_names, K=2){
 #' Each named list corresponds to a different data sample.
 #'
 #' @returns A ggplot object
+#' @importFrom dplyr bind_rows select
+#' @importFrom tibble as_tibble
+#' @importFrom tidyr pivot_longer
 #' @export
 #'
 plot_mean_stats_sep <- function(mean_stats_list, sample_order){

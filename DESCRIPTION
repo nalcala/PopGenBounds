@@ -16,7 +16,6 @@ Imports:
     ggplot2,
     ggpointdensity,
     rlang,
-    tidyverse,
     magrittr, 
     tibble,
     tidyr,

@@ -68,6 +68,8 @@ swap_columns <- function(df, col1, col2) {
 #'
 #' @param data_list A list of dataframes
 #' @param idx Index of the column to replace
+#' @importFrom tibble add_column
+#' @importFrom rlang :=
 #' @export
 #'
 #' @returns List of modified dataframes

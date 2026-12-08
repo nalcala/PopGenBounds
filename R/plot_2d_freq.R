@@ -4,6 +4,7 @@
 #' @param K Number of subpopulations
 #'
 #' @returns A ggplot object
+#' @importFrom patchwork plot_annotation
 #' @export
 #'
 plot_2d_freq <- function(df, K){

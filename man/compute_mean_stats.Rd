@@ -2,7 +2,7 @@
 % Please edit documentation in R/compare_diff_stats.R
 \name{compute_mean_stats}
 \alias{compute_mean_stats}
-\title{Computes mean values and normalized mean valuesof FST, G'ST and D
+\title{Computes mean values and normalized mean values of FST, G'ST and D
 statistics over all loci in a given sample.}
 \usage{
 compute_mean_stats(Diff_loci, K)
@@ -25,7 +25,7 @@ A named list with six numeric values:
 }
 }
 \description{
-Computes mean values and normalized mean valuesof FST, G'ST and D
+Computes mean values and normalized mean values of FST, G'ST and D
 statistics over all loci in a given sample.
 }
 \examples{

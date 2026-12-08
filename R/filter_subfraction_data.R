@@ -64,6 +64,7 @@ filter_clonal <- function(df, K=2, filter_fixed=T){
 #' @param filter_fixed bool value, defines whether to filter out loci with 0 frequencies in both subpopulations
 #'
 #' @returns A cleaned dataframe for further pipeline
+#' @importFrom dplyr distinct
 #' @export
 #'
 #' @examples

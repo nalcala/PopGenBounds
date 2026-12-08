@@ -8,6 +8,7 @@
 #' @returns A ggplot object consisting of six statistics distributions, the first column correspond
 #' to the distributions of the original values of \eqn{F_{ST}}, \eqn{G'_{ST}}, \eqn{D}
 #' and the second column to their normalized versions.
+#' @importFrom patchwork plot_annotation
 #' @export
 #'
 #' @examples
@@ -61,6 +62,7 @@ plot_stats <- function(Diff_loci, K=2, title="") {
 #' differentiation statistics computed for \eqn{K=3} subpopulations, the next three plots
 #' correspond to differentiation statistics computed across pairs of subpopulations.
 #' @import glue
+#' @importFrom patchwork wrap_elements
 #' @export
 #'
 #' @examples
@@ -135,6 +137,7 @@ run_lnen_plotting <- function(data_frame_list, K=2, output_folder) {
 #'
 #' @returns A named list of stacked plots, each element correspond to a stacked plot of 3 subplots,
 #' corresponding for \eqn{F_{ST}}, \eqn{G'_{ST}}, \eqn{D} values plotted versus \eqn{M}.
+#' @importFrom patchwork plot_layout
 #' @export
 plot_diff_over_samples <- function(diff_stats, K, is_normalised=FALSE){
   plots_list <- list()
@@ -261,11 +264,12 @@ plot_diff_over_samples <- function(diff_stats, K, is_normalised=FALSE){
 #' Function to produce a joint plot of differentiation statistics over samples.
 #'
 #' @param diff_stats Named list of differentiation statistics values for each sample.
-#' @param samples_2pop
-#' @param samples_3pop
+#' @param samples_2pop Character vector of names of samples with two subpopulations (K = 2), in plotting order.
+#' @param samples_3pop Character vector of names of samples with three subpopulations (K = 3), in plotting order.
 #' @param is_normalised Bool value indicating whether the statistics values were normalized by the corresponding upper bound
 #'
 #' @returns ggplot object
+#' @importFrom patchwork wrap_plots
 #' @export
 #'
 make_figure_sup <- function(diff_stats, samples_2pop, samples_3pop, is_normalised) {

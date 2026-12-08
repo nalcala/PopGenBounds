@@ -9,6 +9,10 @@ make_figure_sup(diff_stats, samples_2pop, samples_3pop, is_normalised)
 \arguments{
 \item{diff_stats}{Named list of differentiation statistics values for each sample.}
 
+\item{samples_2pop}{Character vector of names of samples with two subpopulations (K = 2), in plotting order.}
+
+\item{samples_3pop}{Character vector of names of samples with three subpopulations (K = 3), in plotting order.}
+
 \item{is_normalised}{Bool value indicating whether the statistics values were normalized by the corresponding upper bound}
 }
 \value{

@@ -99,11 +99,10 @@ Gpup = function(K,M){
 #' @param K Number of subpopulations
 #'
 #' @return A ggplot object
-#' @import tidyverse
 #' @export
 #'
 #' @examples
-#' library(tidyverse)
+#' library(dplyr)
 #' freqs_locus1 <- matrix(c(1,0.5,0,0.5),nrow=2)
 #' freqs_locus2 <- matrix(c(1,0.8,0,0.2),nrow=2)
 #' freqs_locus3 <- matrix(c(1,0.2,0,0.8),nrow=2)
@@ -176,7 +175,6 @@ ggbounds = function(M,FST,GpST=NULL,D=NULL,K=2){
 #' @param freqs a matrix of allele frequency
 #'
 #' @return A ggplot object
-#' @import tidyverse
 #' @importFrom magrittr "%>%"
 #' @export
 #'

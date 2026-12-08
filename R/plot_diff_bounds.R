@@ -154,7 +154,7 @@ ggbounds_raw <- function(M, FST, GpST = NULL, D = NULL, K = 2, show_colorbar = F
 #' @export
 #'
 #' @examples
-#' library(tidyverse)
+#' library(dplyr)
 #' freqs_locus1 <- matrix(c(1,0.5,0,0.5),nrow=2)
 #' freqs_locus2 <- matrix(c(1,0.8,0,0.2),nrow=2)
 #' freqs_locus3 <- matrix(c(1,0.2,0,0.8),nrow=2)
@@ -300,7 +300,7 @@ ggbounds_norm = function(M,FST,GpST=NULL,D=NULL,K=2, mean_point_size = 2, mean_l
 #' @export
 #'
 #' @examples
-#' library(tidyverse)
+#' library(dplyr)
 #' freqs_locus1 <- matrix(c(1,0.5,0,0.5),nrow=2)
 #' freqs_locus2 <- matrix(c(1,0.8,0,0.2),nrow=2)
 #' freqs_locus3 <- matrix(c(1,0.2,0,0.8),nrow=2)
