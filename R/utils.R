@@ -35,7 +35,7 @@ turn_diff_in_tibble <- function(Diff_loci){
                      GpST=unlist(sapply(Diff_loci,function(x){x[3,2]})),
                      D=unlist(sapply(Diff_loci,function(x){x[4,2]})))
 
-  diff.tib_clean <- diff.tib[!apply(is.nan(as.matrix(diff.tib)), 1, any), ]
+  diff.tib_clean <- diff.tib[!apply(is.na(as.matrix(diff.tib)), 1, any), ]
 
   return(diff.tib_clean)
 }

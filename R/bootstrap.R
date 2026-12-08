@@ -103,23 +103,9 @@ boot_stat <- function(genotypes, stat_fun, B = 1000, level = 0.95, type = c("per
 # statistic). tabs = list of per-locus tables with the same rows in the same
 # order. Returns a table with the label column and the mean values.
 mean_over_loci <- function(tabs, col="value", label_col="statistic") {
-  # Ratio of averages approach for computing mean differentiation stats
-  #avg <- function(s) mean(vapply(tabs, function(d) d[[col]][d[[label_col]] == s], numeric(1)))
-  #M  <- avg("M")
-  #HS <- avg("HS")
-  #HT <- avg("HT")
-  #FST  <- 1 - HS / HT
-  #GpST <- FST * (K - 1 + HS) / (K - 1) / (1 - HS)
-  #D    <- K / (K - 1) * (HT - HS) / (1 - HS)
-
-  #out <- data.frame(c("M", "FST", "G'ST", "D"))
-  #names(out) <- label_col
-  #out[[col]] <- c(M, FST, GpST, D)
-  #out
-
   out <- data.frame(tabs[[1]][label_col])
   vals <- matrix(unlist(lapply(tabs, function(d) d[[col]])), nrow = nrow(tabs[[1]]))
-  out[[col]] <- rowMeans(vals)
+  out[[col]] <- rowMeans(vals, na.rm = TRUE)
   out
 }
 

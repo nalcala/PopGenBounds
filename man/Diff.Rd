@@ -7,7 +7,7 @@
 Diff(freqs)
 }
 \arguments{
-\item{freqs}{An allele frequency matrix, where rows are populations and columns alleles}
+\item{freqs}{An allele frequency matrix, where rows are populations and columns alleles. Fixed loci (M=1) return NA.}
 }
 \value{
 A numerical vector

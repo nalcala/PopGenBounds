@@ -1,6 +1,6 @@
 #' Computes differentiation statistics
 #'
-#' @param freqs An allele frequency matrix, where rows are populations and columns alleles
+#' @param freqs An allele frequency matrix, where rows are populations and columns alleles. Fixed loci (M=1) return NA.
 #'
 #' @return A numerical vector
 #' @export
@@ -17,10 +17,12 @@ Diff = function(freqs){
   M = max(colMeans(freqs))
   HS = mean(1-rowSums(freqs**2))
   HT = 1-sum(colMeans(freqs)**2)
-  #FST = 1-HS/HT
-  FST = if (HT < 1e-12) 0 else (1-HS/HT)  # no variation (M = 1): no differentiation
-  GpST= FST*(K-1+HS)/(K-1)/(1-HS)
-  D = K/(K-1)*(HT-HS)/(1-HS)
+
+  fixed = HT < 1e-12   # no variation (M = 1): statistics undefined
+  FST  = if (fixed) NA_real_ else 1 - HS/HT
+  GpST = if (fixed) NA_real_ else FST*(K-1+HS)/(K-1)/(1-HS)
+  D    = if (fixed) NA_real_ else K/(K-1)*(HT-HS)/(1-HS)
+  if (fixed) M = NA_real_
 
   stats = tibble::tibble(statistic=c("FST","G'ST","D"), value = c(FST,GpST,D) )
 
