@@ -28,6 +28,9 @@
 #'   segment from 0 to the upper bound at the mean of \eqn{M}).
 #' @param mean_linetype Line type of the red segment when `mean_style = "bound"`,
 #'   e.g. `"solid"` (default), `"dashed"` or `"dotted"`.
+##' @param mean_linewidth Width of the segment marking the mean of M,
+#'   drawn up to the boundary. Ignored when `mean_style = "crosshair"`.
+#'   Default is 0.6.
 #' @param ci_style How to draw the intervals: `"bands"` (shaded bands across
 #'   the plot) or `"cross"` (crossed error bars centred on the intervals).
 #' @param ci_color Colour of the error bars when `ci_style = "cross"`.
@@ -47,7 +50,8 @@
 ggbounds_raw <- function(M, FST, GpST = NULL, D = NULL, K = 2, show_colorbar = FALSE,
                          density_colors = TRUE, relative_density = TRUE, density_limits = NULL,
                          point_color = "grey30", ci = NULL, mean_style = c("crosshair", "bound"),
-                         mean_linetype = "solid", ci_style = c("bands", "cross"),
+                         mean_linetype = "solid", mean_linewidth = NULL, mean_point_size = 2,
+                         ci_style = c("bands", "cross"),
                          ci_color = "black", ci_linewidth = 1.5, ci_cap = 0.05, ci_alpha = 0.15,
                          ci_names = c(M = "M", FST = "FST", GpST = "G'ST", D = "D")) {
   ci_style <- match.arg(ci_style)
@@ -67,7 +71,7 @@ ggbounds_raw <- function(M, FST, GpST = NULL, D = NULL, K = 2, show_colorbar = F
 
   # per-locus points: coloured by density, or in a single colour
   point_layers <- function() {
-    if (!density_colors) return(list(geom_point(size = 1.4, col = point_color)))
+    if (!density_colors) return(list(geom_point(size = 1.6, col = point_color)))
     colour_aes <- if (relative_density) aes(color = after_stat(density / max(density)))
                   else aes(color = after_stat(density))
     list(ggpointdensity::geom_pointdensity(colour_aes, size = 1.4),
@@ -84,7 +88,7 @@ ggbounds_raw <- function(M, FST, GpST = NULL, D = NULL, K = 2, show_colorbar = F
                     col = "red", linewidth = 0.4, linetype = "dashed"))
     } else {
       list(annotate("segment", x = mean_M, xend = mean_M, y = 0, yend = bound_fun(K, mean_M),
-                    col = "red", linewidth = 0.6, linetype = mean_linetype))
+                    col = "red", linewidth = mean_linewidth, linetype = mean_linetype))
     }
   }
 
@@ -110,7 +114,7 @@ ggbounds_raw <- function(M, FST, GpST = NULL, D = NULL, K = 2, show_colorbar = F
     if (m$value_upper > m$value_lower)                      # horizontal bar only if M has an interval
       bars <- c(bars, list(geom_errorbar(data = data.frame(y = mid_y, xmin = m$value_lower, xmax = m$value_upper),
                                          aes(y = y, xmin = xmin, xmax = xmax), inherit.aes = FALSE,
-                                         width = ci_cap/3, linewidth = ci_linewidth, col = ci_color,
+                                         width = ci_cap, linewidth = ci_linewidth, col = ci_color,
                                          orientation = "y")))
     bars
   }
@@ -126,9 +130,9 @@ ggbounds_raw <- function(M, FST, GpST = NULL, D = NULL, K = 2, show_colorbar = F
       ci_bands(stat) +
       mean_lines(mean_y, bound_fun) +
       ci_cross(stat) +
-      annotate("point", x = mean_M, y = mean_y, col = "red", size = 2) +
+      annotate("point", x = mean_M, y = mean_y, col = "red", size = mean_point_size) +
       coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = FALSE) +
-      xlab(expression(italic(M))) +
+      xlab(expression(bolditalic(M))) +
       ylab(y_label) +
       theme_bw()
     if (!show_colorbar) p <- p + guides(color = "none")
@@ -157,7 +161,7 @@ ggbounds_raw <- function(M, FST, GpST = NULL, D = NULL, K = 2, show_colorbar = F
 #' data  <- rbind(Diff(freqs_locus1),Diff(freqs_locus2),Diff(freqs_locus2))
 #' ggbounds_norm(M=data %>% filter(statistic=="M") %>% pull(value),
 #'               FST=data %>% filter(statistic=="FST") %>% pull(value))
-ggbounds_norm = function(M,FST,GpST=NULL,D=NULL,K=2, show_colorbar=FALSE){
+ggbounds_norm = function(M,FST,GpST=NULL,D=NULL,K=2, mean_point_size = 2, mean_linewidth = 0.8, show_colorbar=FALSE){
   MFtmp = dplyr::tibble(M= seq(0.001,1-0.001,0.001),
                         FST= Fup(K,seq(0.001,1-0.001,0.001)) )
   MGptmp = dplyr::tibble(M= seq(0.001,1-0.001,0.001),
@@ -178,15 +182,15 @@ ggbounds_norm = function(M,FST,GpST=NULL,D=NULL,K=2, show_colorbar=FALSE){
      ggplot(MF_ST_tib,  aes(x = M, y = FST_n, color = after_stat(density / max(density)))) +
      ggpointdensity::geom_pointdensity(size = .8) +
      labs(color = "relative\ndensity") +
-     scale_color_viridis() +
+     scale_color_viridis_c() +
      geom_segment(data = dplyr::tibble(M = mean_M, FST = mean_FST_n),
                   aes(x = M, xend = M, y = 0, yend = 1),
                   inherit.aes = FALSE,
-                  col = "red", size = 0.8, linetype = "dashed") +
+                  col = "red", linewidth = mean_linewidth, linetype = "dashed") +
      geom_point(data=dplyr::tibble(M=mean_M,FST_n=mean_FST_n),
                 aes(x = M, y = FST_n),
                 inherit.aes = FALSE,
-                col="red", pch=16,size=3,stroke=2) +
+                col="red", pch=16,size=mean_point_size,stroke=2) +
      geom_label(data=dplyr::tibble(M=mean_M, FST_n=mean_FST_n),
                 aes(x=M,y=FST_n,
                 label = deparse(bquote(bar(italic(F))[ST] == .(format(mean_FST_n, digits = 2))))
@@ -198,8 +202,8 @@ ggbounds_norm = function(M,FST,GpST=NULL,D=NULL,K=2, show_colorbar=FALSE){
                 col="red",
                 size=3.5) +
      coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = F) +
-     xlab(expression(italic(M))) +
-     ylab(expression(italic(F[ST]))) +
+     xlab(expression(bolditalic(M))) +
+     ylab(expression(bolditalic(F[ST]^norm))) +
      theme_bw()
 
   if(!is.null(GpST)){
@@ -211,18 +215,18 @@ ggbounds_norm = function(M,FST,GpST=NULL,D=NULL,K=2, show_colorbar=FALSE){
        ggplot(MG_ST_tib,  aes(x = M, y = GST_n, color = after_stat(density / max(density)))) +
        ggpointdensity::geom_pointdensity(size = .8) +
        labs(color = "relative\ndensity") +
-       scale_color_viridis() +
+       scale_color_viridis_c() +
        geom_segment(data = dplyr::tibble(M = mean_M, GST_n = mean_GST_n),
                     aes(x = M, xend = M, y = 0, yend = 1),
                     inherit.aes = FALSE,
-                    col = "red", size = 0.8, linetype = "dashed") +
+                    col = "red", linewidth = mean_linewidth, linetype = "dashed") +
        geom_point(data=dplyr::tibble(M=mean_M,GST_n=mean_GST_n),
                   aes(x = M, y = GST_n),
                   inherit.aes = FALSE,
-                  col="red", pch=16,size=3,stroke=2) +
+                  col="red", pch=16,size=mean_point_size,stroke=2) +
        geom_label(data=dplyr::tibble(M=mean_M,GST_n=mean_GST_n),
                   aes(x=M,y=GST_n,
-                      label = deparse(bquote(bar(italic(G*"'"))[ST] == .(format(mean_FST_n, digits = 2)))),
+                      label = deparse(bquote(bar(italic(G*"'"))[ST] == .(format(mean_GST_n, digits = 2)))),
                   ),
                   parse = TRUE,
                   inherit.aes = FALSE,
@@ -231,8 +235,8 @@ ggbounds_norm = function(M,FST,GpST=NULL,D=NULL,K=2, show_colorbar=FALSE){
                   col="red",
                   size=3.5) +
        coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = F) +
-       xlab(expression(italic(M))) +
-       ylab(expression(italic(G[ST]))) +
+       xlab(expression(bolditalic(M))) +
+       ylab(expression(bolditalic(G*minute[ST]^norm))) +
        theme_bw()
   }
   else{
@@ -248,18 +252,18 @@ ggbounds_norm = function(M,FST,GpST=NULL,D=NULL,K=2, show_colorbar=FALSE){
        ggplot(MD_tib,  aes(x = M, y = D_n, color = after_stat(density / max(density)))) +
        ggpointdensity::geom_pointdensity(size = .8) +
        labs(color = "relative\ndensity") +
-       scale_color_viridis(name = "Relative Density") +
+       scale_color_viridis_c() +
        geom_segment(data = dplyr::tibble(M = mean_M, D_n = mean_D_n),
                     aes(x = M, xend = M, y = 0, yend = 1),
                     inherit.aes = FALSE,
-                    col = "red", size = 0.8, linetype = "dashed") +
+                    col = "red", linewidth = mean_linewidth, linetype = "dashed") +
        geom_point(data=dplyr::tibble(M=mean_M,D_n=mean_D_n),
                   aes(x = M, y = D_n),  # add this line
                   inherit.aes = FALSE,
-                  col="red", pch=16,size=3,stroke=2) +
+                  col="red", pch=16,size=mean_point_size,stroke=2) +
        geom_label(data=dplyr::tibble(M=mean_M,D_n=mean_D_n),
                   aes(x=M,y=D_n,
-                      label = deparse(bquote(bar(italic(D)) == .(format(mean_FST_n, digits = 2)))),
+                      label = deparse(bquote(bar(italic(D)) == .(format(mean_D_n, digits = 2)))),
                   ),
                   parse = TRUE,
                   inherit.aes = FALSE,
@@ -268,8 +272,8 @@ ggbounds_norm = function(M,FST,GpST=NULL,D=NULL,K=2, show_colorbar=FALSE){
                   col="red",
                   size=3.5) +
        coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = F) +
-       xlab(expression(italic(M))) +
-       ylab(expression(italic(D))) +
+       xlab(expression(bolditalic(M))) +
+       ylab(expression(bolditalic(D^norm))) +
        theme_bw()
   }
   else{

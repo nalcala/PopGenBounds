@@ -18,6 +18,8 @@ ggbounds_raw(
   ci = NULL,
   mean_style = c("crosshair", "bound"),
   mean_linetype = "solid",
+  mean_linewidth = NULL,
+  mean_point_size = 2,
   ci_style = c("bands", "cross"),
   ci_color = "black",
   ci_linewidth = 1.5,
@@ -60,6 +62,10 @@ segment from 0 to the upper bound at the mean of \eqn{M}).}
 
 \item{mean_linetype}{Line type of the red segment when \code{mean_style = "bound"},
 e.g. \code{"solid"} (default), \code{"dashed"} or \code{"dotted"}.}
+
+\item{mean_linewidth}{Width of the segment marking the mean of M,
+drawn up to the boundary. Ignored when \code{mean_style = "crosshair"}.
+Default is 0.6.}
 
 \item{ci_style}{How to draw the intervals: \code{"bands"} (shaded bands across
 the plot) or \code{"cross"} (crossed error bars centred on the intervals).}
