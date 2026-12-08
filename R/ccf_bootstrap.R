@@ -136,7 +136,7 @@ boot_ccf <- function(data, ccf_cols, dp_cols, B = 1000, level = 0.95,
   mean_observed <- colMeans(obs, na.rm = TRUE)
 
   # bootstrap: mean over loci within each replicate (S x B)
-  mean_one_replicate <- function(b) colMeans(boot_loc[, , b], na.rm = TRUE)
+  mean_one_replicate <- function(b) colMeans(boot_loc[, , b, drop = FALSE], na.rm = TRUE)
   mean_bootstrap     <- matrix(unlist(lapply(seq_len(B), mean_one_replicate)),
                                nrow = length(stat_names))
 

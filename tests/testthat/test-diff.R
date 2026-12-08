@@ -36,6 +36,12 @@ test_that("boot_ccf rejects zero depth and CCF above 1", {
   expect_no_error(boot_ccf(d, 1:2, 3:4, B = 2))
 })
 
+test_that("boot_ccf works with a single locus", {
+  d <- data.frame(a = .2, b = .5, da = 20, db = 30)
+  res <- boot_ccf(d, 1:2, 3:4, B = 5)
+  expect_equal(res$mean$value, res$estimate$value)
+})
+
 test_that("boot_stat mean matches pairwise_stats mean for one toad pair", {
   g  <- toad_genotypes[toad_genotypes$pop %in% c("WUN", "LIE"), ]
   bs <- suppressMessages(boot_stat(g, Diff, B = 5))$mean
