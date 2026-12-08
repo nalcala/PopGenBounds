@@ -90,7 +90,10 @@ boot_ccf <- function(data, ccf_cols, dp_cols, B = 1000, level = 0.95,
   type <- match.arg(type)
   CCF  <- as.matrix(data[, ccf_cols])
   DP   <- as.matrix(data[, dp_cols])
-  if (!identical(dim(CCF), dim(DP))) stop("'ccf_cols' and 'dp_cols' must select the same number of columns.")
+  if (!identical(dim(CCF), dim(DP)))
+    stop("'ccf_cols' and 'dp_cols' must select the same number of columns.")
+  if (any(DP <= 0, na.rm = TRUE) || any(CCF < 0 | CCF > 1, na.rm = TRUE))
+    stop("DP must be > 0 and CCF between 0 and 1.")
   L <- nrow(CCF)         # number of loci
 
   # original data

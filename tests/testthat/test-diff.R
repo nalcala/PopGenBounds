@@ -27,6 +27,15 @@ test_that("turn_diff_in_tibble drops fixed loci and compute_mean_stats still wor
   expect_false(is.na(compute_mean_stats(l, K = 2)$FST_mean))
 })
 
+test_that("boot_ccf rejects zero depth and CCF above 1", {
+  d <- data.frame(a = c(.2, .5), b = c(.3, .4), da = c(20, 30), db = c(20, 30))
+  bad_dp  <- transform(d, da = c(0, 30))
+  bad_ccf <- transform(d, a = c(1.05, .5))
+  expect_error(boot_ccf(bad_dp,  1:2, 3:4, B = 2), "DP must be > 0")
+  expect_error(boot_ccf(bad_ccf, 1:2, 3:4, B = 2), "DP must be > 0")
+  expect_no_error(boot_ccf(d, 1:2, 3:4, B = 2))
+})
+
 test_that("boot_stat mean matches pairwise_stats mean for one toad pair", {
   g  <- toad_genotypes[toad_genotypes$pop %in% c("WUN", "LIE"), ]
   bs <- suppressMessages(boot_stat(g, Diff, B = 5))$mean
