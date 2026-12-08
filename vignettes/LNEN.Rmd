@@ -211,8 +211,8 @@ Save the plots in a folder.
 output_folder <- "LNEN_files/"
 
 # allele frequency plots
-save_plots(LCNEC10_subpop_names, LCNEC10_freq_plot, output_folder, type="freq", K=2)
-save_plots(PANEC1_subpop_names, PANEC1_freq_plot, output_folder, type="freq", K=3)
+save_plots(LCNEC10_subpop_names, LCNEC10_freq_plot, output_folder, type="freqs", K=2)
+save_plots(PANEC1_subpop_names, PANEC1_freq_plot, output_folder, type="freqs", K=3)
 
 # diff stats plots
 save_plots(LCNEC10_subpop_names, LCNEC10_combined_plot, output_folder, type="stats", K=2)

@@ -62,6 +62,7 @@ run_2d_freq_plotting <- function(data_frame_list, K=2, output_folder){
   for (df in data_frame_list) {
     data_clean <- filter_clonal(df, K, filter_fixed=F)
     freq_plot <- plot_2d_freq(data_clean, K)
-    save_plots(df, freq_plot, output_folder, type="freq", K)
+    subpop_names <- sub(".*\\.", "", colnames(df)[3:(2+K)])
+    save_plots(subpop_names, freq_plot, output_folder, type="freqs", K)
   }
 }
