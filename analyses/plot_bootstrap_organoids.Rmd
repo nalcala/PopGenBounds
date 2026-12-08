@@ -57,6 +57,10 @@ prepare_ccf <- function(raw) {
 ```{r}
 prep <- lapply(data_samples, prepare_ccf)
 
+sapply(prep, function(p) max(as.matrix(p$data[, p$ccf_cols]), na.rm = TRUE))
+```
+
+```{r}
 for (e in names(prep)) {
   p <- prep[[e]]
   cat("\n==", e, "==\n")
@@ -69,6 +73,7 @@ for (e in names(prep)) {
   cat("missing CCF / DP:", sum(is.na(p$data[, p$ccf_cols])), "/", sum(is.na(p$data[, p$dp_cols])), "\n")
 }
 ```
+
 
 ```{r summary of sequencing depth}
 depth_tab <- do.call(rbind, lapply(names(prep), function(e) {
