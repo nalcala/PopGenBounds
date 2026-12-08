@@ -30,7 +30,7 @@
 #' clean_tibble <- turn_diff_in_tibble(Diff_loci)
 #' print(clean_tibble)
 turn_diff_in_tibble <- function(Diff_loci){
-  diff.tib = tibble(M=unlist(sapply(Diff_loci,function(x){x[1,2]})),
+  diff.tib = tibble::tibble(M=unlist(sapply(Diff_loci,function(x){x[1,2]})),
                      FST=unlist(sapply(Diff_loci,function(x){x[2,2]})),
                      GpST=unlist(sapply(Diff_loci,function(x){x[3,2]})),
                      D=unlist(sapply(Diff_loci,function(x){x[4,2]})))
