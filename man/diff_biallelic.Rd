@@ -4,7 +4,7 @@
 \alias{diff_biallelic}
 \title{Differentiation statistics for biallelic loci (vectorised)}
 \usage{
-diff_biallelic(P, exclude_fixed = TRUE)
+diff_biallelic(P, exclude_fixed = TRUE, normalize = TRUE)
 }
 \arguments{
 \item{P}{Matrix (loci x sub-populations) of frequencies of the first allele
@@ -12,9 +12,16 @@ diff_biallelic(P, exclude_fixed = TRUE)
 
 \item{exclude_fixed}{If \code{TRUE} (default), loci without variation (mean
 frequency 0 or 1, i.e. M = 1) get \code{NA} for all statistics.}
+
+\item{normalize}{If \code{TRUE} (default), also return each statistic divided by
+its upper bound at the locus's \eqn{M} (normalised statistics).}
 }
 \value{
-Matrix (loci x 4) with columns \code{M}, \code{FST}, \verb{G'ST} and \code{D}.
+Matrix with one row per locus and columns \code{M}, \code{FST}, \verb{G'ST} and \code{D};
+if \code{normalize = TRUE}, also \code{FST_norm}, \verb{G'ST_norm} and \code{D_norm}, the
+statistics divided by their upper bounds (\code{\link[=Fup]{Fup()}}, \code{\link[=Gpup]{Gpup()}}, \code{\link[=Dup]{Dup()}}) at
+the locus's \eqn{M}. Loci without variation (\eqn{M = 1}) are \code{NA} if
+\code{exclude_fixed = TRUE}.
 }
 \description{
 Same formulas as \code{\link[=Diff]{Diff()}} applied to the matrix \code{cbind(p, 1 - p)} of each

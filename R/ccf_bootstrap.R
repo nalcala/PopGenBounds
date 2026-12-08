@@ -25,20 +25,34 @@
 #'   (e.g. subclonal fractions).
 #' @param exclude_fixed If `TRUE` (default), loci without variation (mean
 #'   frequency 0 or 1, i.e. M = 1) get `NA` for all statistics.
+#' @param normalize If `TRUE` (default), also return each statistic divided by
+#'   its upper bound at the locus's \eqn{M} (normalised statistics).
 #'
-#' @return Matrix (loci x 4) with columns `M`, `FST`, `G'ST` and `D`.
+#' @return Matrix with one row per locus and columns `M`, `FST`, `G'ST` and `D`;
+#'   if `normalize = TRUE`, also `FST_norm`, `G'ST_norm` and `D_norm`, the
+#'   statistics divided by their upper bounds ([Fup()], [Gpup()], [Dup()]) at
+#'   the locus's \eqn{M}. Loci without variation (\eqn{M = 1}) are `NA` if
+#'   `exclude_fixed = TRUE`.
 #' @export
-diff_biallelic <- function(P, exclude_fixed = TRUE) {
+diff_biallelic <- function(P, exclude_fixed = TRUE, normalize = TRUE) {
   K    <- ncol(P)
   pbar <- rowMeans(P)
   HS   <- rowMeans(2 * P * (1 - P))          # = mean over sub-populations of 1 - p^2 - (1 - p)^2
   HT   <- 2 * pbar * (1 - pbar)              # = 1 - pbar^2 - (1 - pbar)^2
   M    <- pmax(pbar, 1 - pbar)               # = max(colMeans(cbind(p, 1 - p)))
   FST  <- ifelse(HT < 1e-12, 0, 1 - HS / HT)
-  out  <- cbind(M      = M,
-                FST    = FST,
-                "G'ST" = FST * (K - 1 + HS) / (K - 1) / (1 - HS),
-                D      = K / (K - 1) * (HT - HS) / (1 - HS))
+  GpST <- FST * (K - 1 + HS) / (K - 1) / (1 - HS)
+  D <- K / (K - 1) * (HT - HS) / (1 - HS)
+
+  out <- cbind(M = M, FST = FST, "G'ST" = GpST, D = D)
+
+  if (normalize){
+    out <- cbind(out,
+                 FST_norm    = FST  / Fup(K, M),       # value / upper bound at this locus's M
+                 "G'ST_norm" = GpST / Gpup(K, M),
+                 D_norm      = D    / Dup(K, M))
+  }
+
   if (exclude_fixed) out[HT < 1e-12, ] <- NA
   out
 }
@@ -80,13 +94,14 @@ boot_ccf <- function(data, ccf_cols, dp_cols, B = 1000, level = 0.95,
   L <- nrow(CCF)         # number of loci
 
   # original data
-  obs <- diff_biallelic(CCF)                                   # loci x 4
+  obs <- diff_biallelic(CCF)                                   # loci x stats
   stat_names <- colnames(obs)
+  S <- length(stat_names)
 
   # bootstrap: loci x statistics x replicates
-  boot_loc <- array(NA_real_, dim = c(L, 4, B))
+  boot_loc <- array(NA_real_, dim = c(L, S, B))
   for (b in seq_len(B)) {
-    if (b %% 100 == 0) message("bootstrap ", b, "/", B)
+    #if (b %% 100 == 0) message("bootstrap ", b, "/", B)
     boot_loc[, , b] <- diff_biallelic(ccf_resample(CCF, DP))
   }
 
@@ -102,28 +117,30 @@ boot_ccf <- function(data, ccf_cols, dp_cols, B = 1000, level = 0.95,
                              value     = observed_k)
     # confidence limits, bias and bias-corrected value for each locus
     boot_info <- boot_ci_core(est = observed_k, vals = bootstrap_k,
-                              level = 0.95, type = "percentile")
+                              level = level, type = type)
     # both parts have L rows in the same locus order: put them side by side
     cbind(locus_info, boot_info)
   }
 
   boot_tables <- lapply(seq_along(stat_names), boot_table_per_stat)
 
-  # stack the four tables (M, FST, G'ST, D) into one long table of 4 x L rows
+  # stack the four tables (M, FST, G'ST, D) into one long table of S x L rows
   estimate <- do.call(rbind, boot_tables)
   rownames(estimate) <- NULL
 
   # ---- mean over loci, with its interval ----
-  # observed: mean of each statistic over loci (vector of length 4)
+  # observed: mean of each statistic over loci (vector of length S)
   mean_observed <- colMeans(obs, na.rm = TRUE)
-  # bootstrap: mean over loci within each replicate (4 statistics x B replicates)
+
+  # bootstrap: mean over loci within each replicate (S x B)
   mean_one_replicate <- function(b) colMeans(boot_loc[, , b], na.rm = TRUE)
   mean_bootstrap     <- matrix(unlist(lapply(seq_len(B), mean_one_replicate)),
                                nrow = length(stat_names))
+
   # observed means and their confidence limits, side by side
-  mean_left  <- data.frame(statistic = stat_names, value = mean_observed)
+  mean_left  <- data.frame(statistic = stat_names, value = unname(mean_observed))
   mean_right <- boot_ci_core(est = mean_observed, vals = mean_bootstrap,
-                             level = 0.95, type = "percentile")
+                             level = level, type = type)
   mean_boot_tab   <- cbind(mean_left, mean_right)
 
   list(estimate = estimate, mean = mean_boot_tab, B = B, level = level, type = type)
