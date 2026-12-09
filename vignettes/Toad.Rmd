@@ -18,7 +18,8 @@ This vignette shows an example analysis of yellow toad microsatellite data from 
 
 ```{r setup}
 library(PopGenBounds)
-library(tidyverse)
+library(dplyr)
+library(ggplot2)
 library(patchwork)
 ```
 
@@ -55,8 +56,8 @@ res$mean             # check the labels in the 'statistic' column
 
 
 ```{r}
-out_dir <- "C:/Users/limy/OneDrive - International Agency for Research on Cancer/Documents/NoahCollab/code/output"
-write.csv(res$mean, file.path(out_dir, "toad_mean_ci_ratio_of_averages.csv"), row.names = FALSE)
+#out_dir <- "C:/Users/limy/OneDrive - International Agency for Research on Cancer/Documents/NoahCollab/code/output"
+#write.csv(res$mean, file.path(out_dir, "toad_mean_ci_ratio_of_averages.csv"), row.names = FALSE)
 ```
 
 ```{r}

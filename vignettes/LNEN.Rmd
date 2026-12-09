@@ -35,7 +35,9 @@ Each dataset contains columns with subclonal fractions: columns 3–4 for datase
 ## Load data
 
 ```{r load data}
-load("C:/Users/limy/OneDrive - International Agency for Research on Cancer/Documents/NoahCollab/code/MS_panNEN_organoids/data/Organoids_CCF_clusters_dataset_fracs_list.RData")
+#load("C:/Users/limy/OneDrive - International Agency for Research on Cancer/Documents/NoahCollab/code/MS_panNEN_organoids/data/Organoids_CCF_clusters_dataset_fracs_list.RData")
+
+dataset_fracs_list <- PopGenBounds::organoids_ccf_data
 
 data_3pop <- dataset_fracs_list[c("LCNEC4", "PANEC1")]
 data_2pop <- dataset_fracs_list[c("SINET8", "SINET9", "LNET6", "LNET10", "LCNEC3")]
