@@ -27,3 +27,13 @@
 #' }
 #' @source Pröhl et al. (2021) Conservation Genetics, \doi{10.1007/s10592-021-01350-5}
 "toad_genotypes"
+
+#' Subclonal fractions of somatic mutations in neuroendocrine tumour organoids
+#'
+#' Data from Dayton et al. (2023): seven patient tumours, each with its derived organoid(s).
+#'
+#' @format A named list of 7 data frames (one per sample), loci in rows:
+#' columns 3-4 (two sub-populations) or 3-5 (three sub-populations) hold the subclonal
+#' fractions, and column `Clonal` says whether the locus is clonal.
+#' @source Dayton et al. (2023)
+"organoids_ccf_data"
