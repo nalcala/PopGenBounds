@@ -8,20 +8,12 @@ library(PopGenBounds)
 library(patchwork)
 library(dplyr)
 
-dir_data <- "C:/Users/limy/OneDrive - International Agency for Research on Cancer/Documents/NoahCollab/code/MS_panNEN_organoids/data"
 dir_out <- "C:/Users/limy/OneDrive - International Agency for Research on Cancer/Documents/NoahCollab/code/output"
 ```
 
 # Load CCF data for 7 tumor experiments
 ```{r}
-#organoids_ccf_data <- get(load(file.path(dir_data, "Organoids_CCF_clusters_dataset_fracs_list.RData")))
-
-load(file.path(dir_data, "Organoids_CCF_clusters_dataset_fracs_list.RData"))
-organoids_ccf_data <- dataset_fracs_list
-
-names(organoids_ccf_data)                  # the 7 experiments
-selected <- c("SINET8", "SINET9", "LNET6", "LNET10", "LCNEC3", "LCNEC4", "PANEC1")
-data_samples <- organoids_ccf_data[selected]
+organoids_ccf_data <- PopGenBounds::organoids_ccf_data
 ```
 
 # Clean and filter datasets
@@ -55,7 +47,7 @@ prepare_ccf <- function(raw) {
 
 ## Check the prepared data before running bootstrap
 ```{r}
-prep <- lapply(data_samples, prepare_ccf)
+prep <- lapply(organoids_ccf_data, prepare_ccf)
 
 sapply(prep, function(p) max(as.matrix(p$data[, p$ccf_cols]), na.rm = TRUE))
 ```
