@@ -11,6 +11,9 @@
 #' @param GpST Optional numeric vector of \eqn{G'_{ST}} values.
 #' @param D Optional numeric vector of Jost's \eqn{D} values.
 #' @param K Number of populations.
+#' @param normalize Logical; if `TRUE`, plot each statistic divided by its
+#'   upper bound at the locus's \eqn{M} (normalised statistics, between 0 and 1)
+#'   instead of the raw values. The bound curve is then the top edge of the plot.
 #' @param show_colorbar Logical; if `TRUE`, show the colour bar for the
 #'   relative point density (only used when `density_colors = TRUE`).
 #' @param density_colors Logical; if `TRUE` (default), colour points by
@@ -21,6 +24,9 @@
 #'   can be added to several plots.
 #' @param density_limits Optional limits of the density colour scale, e.g. `c(0, 1)`; `NULL` (default) uses the data range.
 #' @param mean_point_size Size of the red point marking the mean.
+#' @param mean_label Logical; if `TRUE`, add a red label with the mean value
+#'   (e.g. \eqn{\bar{F}_{ST} = 0.34}) next to the mean point. Default: `TRUE`
+#'   for normalised plots, `FALSE` otherwise.
 #' @param point_color Colour of the points when `density_colors = FALSE`.
 #' @param ci Optional data frame with columns `statistic`, `value_lower` and
 #'   `value_upper`, e.g. the `mean` element of [boot_stat()]. If `NULL`
@@ -45,19 +51,26 @@
 #'   between 0 (invisible) and 1 (opaque).
 #' @param ci_names Named character vector giving, for `M`, `FST`, `GpST` and
 #'   `D`, the label used for that quantity in the `statistic` column of `ci`.
+#'   `NULL` (default) uses the labels of [boot_stat()] and [boot_ccf()]:
+#'   `"M"`, `"FST"`, `"G'ST"`, `"D"`, or with `normalize = TRUE`
+#'   `"M"`, `"FST_norm"`, `"G'ST_norm"`, `"D_norm"`.
 #' @return A list of three ggplot objects (\eqn{F_{ST}}, \eqn{G'_{ST}}, \eqn{D});
 #'   an element is `NULL` if the corresponding statistic was not supplied.
 #' @import ggplot2
 #' @export
-ggbounds_raw <- function(M, FST, GpST = NULL, D = NULL, K = 2, show_colorbar = FALSE,
+ggbounds <- function(M, FST, GpST = NULL, D = NULL, K = 2, normalize = FALSE, show_colorbar = FALSE,
                          density_colors = TRUE, relative_density = TRUE, density_limits = NULL,
                          point_color = "grey30", ci = NULL, mean_style = c("crosshair", "bound"),
                          mean_linetype = "solid", mean_linewidth = NULL, mean_point_size = 2,
+                         mean_label = normalize,
                          ci_style = c("bands", "cross"),
                          ci_color = "black", ci_linewidth = 1.5, ci_cap = 0.05, ci_alpha = 0.15,
-                         ci_names = c(M = "M", FST = "FST", GpST = "G'ST", D = "D")) {
+                         ci_names = NULL) {
   ci_style <- match.arg(ci_style)
   mean_style <- match.arg(mean_style)
+  if (is.null(ci_names))
+    ci_names <- if (normalize) c(M = "M", FST = "FST_norm", GpST = "G'ST_norm", D = "D_norm")
+                else           c(M = "M", FST = "FST",      GpST = "G'ST",      D = "D")
 
   M_grid <- seq(0.001, 0.999, 0.001)
   mean_M <- mean(M, na.rm = TRUE)
@@ -89,9 +102,21 @@ ggbounds_raw <- function(M, FST, GpST = NULL, D = NULL, K = 2, show_colorbar = F
            annotate("segment", x = 0, xend = 1, y = mean_y, yend = mean_y,
                     col = "red", linewidth = 0.4, linetype = "dashed"))
     } else {
-      list(annotate("segment", x = mean_M, xend = mean_M, y = 0, yend = bound_fun(K, mean_M),
+      list(annotate("segment", x = mean_M, xend = mean_M, y = 0,
+                    yend = if (normalize) 1 else bound_fun(K, mean_M),
                     col = "red", linewidth = mean_linewidth, linetype = mean_linetype))
     }
+  }
+
+  # red label with the mean value, above the mean point (below it if the mean is high)
+  mean_text <- function(mean_y, stat) {
+    if (!mean_label) return(NULL)
+    sym <- list(FST  = quote(bar(italic(F))[ST]),
+                GpST = quote(bar(italic(G*"'"))[ST]),
+                D    = quote(bar(italic(D))))[[stat]]
+    annotate("label", x = mean_M, y = mean_y + if (mean_y < 0.65) 0.16 else -0.16,
+             label = deparse(bquote(.(sym) == .(format(mean_y, digits = 2)))),
+             parse = TRUE, col = "red", size = 3.5)
   }
 
   # CI as shaded bands (drawn first, behind everything)
@@ -123,16 +148,17 @@ ggbounds_raw <- function(M, FST, GpST = NULL, D = NULL, K = 2, show_colorbar = F
 
   # one plot: statistic y against M, with its bound function and axis label
   make_plot <- function(y, stat, bound_fun, y_label) {
-    #mean_y <- mean(y, na.rm = TRUE)
+    if (normalize) y <- y / bound_fun(K, M)   # each locus relative to its bound at its own M
     mean_y <- if (is.null(ci)) mean(y, na.rm = TRUE) else ci_row(stat)$value
     p <- ggplot(data.frame(M = M, y = y), aes(x = M, y = y)) +
       point_layers() +
-      geom_line(data = data.frame(M = M_grid, y = bound_fun(K, M_grid)),
-                aes(x = M, y = y), inherit.aes = FALSE) +
+      (if (!normalize) geom_line(data = data.frame(M = M_grid, y = bound_fun(K, M_grid)),
+                                 aes(x = M, y = y), inherit.aes = FALSE)) +   # normalised: bound is y = 1
       ci_bands(stat) +
       mean_lines(mean_y, bound_fun) +
       ci_cross(stat) +
       annotate("point", x = mean_M, y = mean_y, col = "red", size = mean_point_size) +
+      mean_text(mean_y, stat) +
       coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = FALSE) +
       xlab(expression(bolditalic(M))) +
       ylab(y_label) +
@@ -142,175 +168,13 @@ ggbounds_raw <- function(M, FST, GpST = NULL, D = NULL, K = 2, show_colorbar = F
   }
 
   # ---- plots ------------------------------------------------------
-  plotFST  <- make_plot(FST, "FST", Fup, expression(bolditalic(F[ST])))
-  plotGpST <- if (!is.null(GpST)) make_plot(GpST, "GpST", Gpup, expression(bolditalic(G*minute[ST]))) else NULL
-  plotD    <- if (!is.null(D))    make_plot(D, "D", Dup, expression(bolditalic(D))) else NULL
+  lab <- function(raw, norm) if (normalize) norm else raw
+  plotFST  <- make_plot(FST, "FST", Fup,
+                        lab(expression(bolditalic(F[ST])), expression(bolditalic(F[ST]^norm))))
+  plotGpST <- if (!is.null(GpST)) make_plot(GpST, "GpST", Gpup,
+                        lab(expression(bolditalic(G*minute[ST])), expression(bolditalic(G*minute[ST]^norm)))) else NULL
+  plotD    <- if (!is.null(D))    make_plot(D, "D", Dup,
+                        lab(expression(bolditalic(D)), expression(bolditalic(D^norm)))) else NULL
 
   list(plotFST, plotGpST, plotD)
-}
-
-#' Plots differentiation statistics normalized by their maximal values at corresponding M
-#'
-#' @inheritParams ggbounds_raw
-#' @returns A list of ggplot objects
-#' @export
-#'
-#' @examples
-#' library(dplyr)
-#' freqs_locus1 <- matrix(c(1,0.5,0,0.5),nrow=2)
-#' freqs_locus2 <- matrix(c(1,0.8,0,0.2),nrow=2)
-#' freqs_locus3 <- matrix(c(1,0.2,0,0.8),nrow=2)
-#' data  <- rbind(Diff(freqs_locus1),Diff(freqs_locus2),Diff(freqs_locus2))
-#' ggbounds_norm(M=data %>% filter(statistic=="M") %>% pull(value),
-#'               FST=data %>% filter(statistic=="FST") %>% pull(value))
-ggbounds_norm = function(M,FST,GpST=NULL,D=NULL,K=2, mean_point_size = 2, mean_linewidth = 0.8, show_colorbar=FALSE){
-  MFtmp = dplyr::tibble(M= seq(0.001,1-0.001,0.001),
-                        FST= Fup(K,seq(0.001,1-0.001,0.001)) )
-  MGptmp = dplyr::tibble(M= seq(0.001,1-0.001,0.001),
-                         GpST= Gpup(K,seq(0.001,1-0.001,0.001)) )
-  MDtmp = dplyr::tibble(M= seq(0.001,1-0.001,0.001),
-                        D= Dup(K,seq(0.001,1-0.001,0.001)) )
-  # compute normalised FST
-  FST_norm <- FST / sapply(M, function(m) Fup(K, m))
-  MF_ST_tib <- dplyr::tibble(M=M,FST_n=FST_norm)
-
-  mean_M <- mean(M, na.rm = TRUE)
-  mean_FST_n <- mean(FST_norm, na.rm=T)
-
-  nudge = (mean_FST_n<0.65)*0.16-(mean_FST_n>=0.65)*0.16
-
-
-  plotFST_norm <-
-     ggplot(MF_ST_tib,  aes(x = M, y = FST_n, color = after_stat(density / max(density)))) +
-     ggpointdensity::geom_pointdensity(size = .8) +
-     labs(color = "relative\ndensity") +
-     scale_color_viridis_c() +
-     geom_segment(data = dplyr::tibble(M = mean_M, FST = mean_FST_n),
-                  aes(x = M, xend = M, y = 0, yend = 1),
-                  inherit.aes = FALSE,
-                  col = "red", linewidth = mean_linewidth, linetype = "dashed") +
-     geom_point(data=dplyr::tibble(M=mean_M,FST_n=mean_FST_n),
-                aes(x = M, y = FST_n),
-                inherit.aes = FALSE,
-                col="red", pch=16,size=mean_point_size,stroke=2) +
-     geom_label(data=dplyr::tibble(M=mean_M, FST_n=mean_FST_n),
-                aes(x=M,y=FST_n,
-                label = deparse(bquote(bar(italic(F))[ST] == .(format(mean_FST_n, digits = 2))))
-                ),
-                parse=TRUE,
-                inherit.aes = FALSE,
-                nudge_x = 0,
-                nudge_y = nudge,
-                col="red",
-                size=3.5) +
-     coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = F) +
-     xlab(expression(bolditalic(M))) +
-     ylab(expression(bolditalic(F[ST]^norm))) +
-     theme_bw()
-
-  if(!is.null(GpST)){
-    GST_norm <- GpST / sapply(M, function(m) Gpup(K, m))
-    MG_ST_tib <- dplyr::tibble(M=M,GST_n=GST_norm)
-    mean_GST_n <- mean(GST_norm, na.rm=T)
-
-    plotGpST_norm <-
-       ggplot(MG_ST_tib,  aes(x = M, y = GST_n, color = after_stat(density / max(density)))) +
-       ggpointdensity::geom_pointdensity(size = .8) +
-       labs(color = "relative\ndensity") +
-       scale_color_viridis_c() +
-       geom_segment(data = dplyr::tibble(M = mean_M, GST_n = mean_GST_n),
-                    aes(x = M, xend = M, y = 0, yend = 1),
-                    inherit.aes = FALSE,
-                    col = "red", linewidth = mean_linewidth, linetype = "dashed") +
-       geom_point(data=dplyr::tibble(M=mean_M,GST_n=mean_GST_n),
-                  aes(x = M, y = GST_n),
-                  inherit.aes = FALSE,
-                  col="red", pch=16,size=mean_point_size,stroke=2) +
-       geom_label(data=dplyr::tibble(M=mean_M,GST_n=mean_GST_n),
-                  aes(x=M,y=GST_n,
-                      label = deparse(bquote(bar(italic(G*"'"))[ST] == .(format(mean_GST_n, digits = 2)))),
-                  ),
-                  parse = TRUE,
-                  inherit.aes = FALSE,
-                  nudge_x = 0,
-                  nudge_y = nudge,
-                  col="red",
-                  size=3.5) +
-       coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = F) +
-       xlab(expression(bolditalic(M))) +
-       ylab(expression(bolditalic(G*minute[ST]^norm))) +
-       theme_bw()
-  }
-  else{
-    plotGpST_norm = NULL
-  }
-
-  if(!is.null(D)){
-    D_norm <- D / sapply(M, function(m) Dup(K, m))
-    MD_tib <- dplyr::tibble(M=M,D_n=D_norm)
-    mean_D_n <- mean(D_norm, na.rm=T)
-
-    plotD_norm <-
-       ggplot(MD_tib,  aes(x = M, y = D_n, color = after_stat(density / max(density)))) +
-       ggpointdensity::geom_pointdensity(size = .8) +
-       labs(color = "relative\ndensity") +
-       scale_color_viridis_c() +
-       geom_segment(data = dplyr::tibble(M = mean_M, D_n = mean_D_n),
-                    aes(x = M, xend = M, y = 0, yend = 1),
-                    inherit.aes = FALSE,
-                    col = "red", linewidth = mean_linewidth, linetype = "dashed") +
-       geom_point(data=dplyr::tibble(M=mean_M,D_n=mean_D_n),
-                  aes(x = M, y = D_n),  # add this line
-                  inherit.aes = FALSE,
-                  col="red", pch=16,size=mean_point_size,stroke=2) +
-       geom_label(data=dplyr::tibble(M=mean_M,D_n=mean_D_n),
-                  aes(x=M,y=D_n,
-                      label = deparse(bquote(bar(italic(D)) == .(format(mean_D_n, digits = 2)))),
-                  ),
-                  parse = TRUE,
-                  inherit.aes = FALSE,
-                  nudge_x = 0,
-                  nudge_y = nudge,
-                  col="red",
-                  size=3.5) +
-       coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = F) +
-       xlab(expression(bolditalic(M))) +
-       ylab(expression(bolditalic(D^norm))) +
-       theme_bw()
-  }
-  else{
-    plotD_norm=NULL
-  }
-
-  if(!show_colorbar){
-    plotFST_norm <- plotFST_norm + guides(color = "none")
-    plotGpST_norm <- plotGpST_norm + guides(color = "none")
-    plotD_norm <- plotD_norm + guides(color = "none")
-  }
-
-  #if(length(M)>2) plot <- plot +  scale_color_viridis_b()
-  return(list(plotFST_norm,plotGpST_norm,plotD_norm) )
-}
-
-
-#' Plot differentiation statistics values and their bounds (first column)
-#' and the normalized values of statistics (second column)
-#'
-#'@inheritParams ggbounds_raw
-#'
-#' @returns A list of ggplot objects
-#' @export
-#'
-#' @examples
-#' library(dplyr)
-#' freqs_locus1 <- matrix(c(1,0.5,0,0.5),nrow=2)
-#' freqs_locus2 <- matrix(c(1,0.8,0,0.2),nrow=2)
-#' freqs_locus3 <- matrix(c(1,0.2,0,0.8),nrow=2)
-#' data  <- rbind(Diff(freqs_locus1),Diff(freqs_locus2),Diff(freqs_locus2))
-#' ggbounds_new(M=data %>% filter(statistic=="M") %>% pull(value),
-#'              FST=data %>% filter(statistic=="FST") %>% pull(value))
-ggbounds_new <- function(M,FST,GpST=NULL,D=NULL,K=2){
-  gg1 <- ggbounds_raw(M, FST, GpST, D, K)
-  gg2 <- ggbounds_norm(M, FST, GpST, D, K)
-  return(list(gg1, gg2))
 }

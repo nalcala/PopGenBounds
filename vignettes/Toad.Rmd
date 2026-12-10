@@ -77,7 +77,7 @@ toad.tib = tibble(M=unlist( sapply(Diff_toad,function(x){x[1,2]})),
                   GpST=unlist( sapply(Diff_toad,function(x){x[3,2]})),
                   D=unlist( sapply(Diff_toad,function(x){x[4,2]})))
 
-ggtoad = ggbounds_raw(M=toad.tib$M,FST=toad.tib$FST,GpST=toad.tib$GpST,D=toad.tib$D,K=47, ci=res$mean, density_colors = FALSE, ci_style="bands")
+ggtoad = ggbounds(M=toad.tib$M,FST=toad.tib$FST,GpST=toad.tib$GpST,D=toad.tib$D,K=47, ci=res$mean, density_colors = FALSE, ci_style="bands")
 
 ggtoad[[1]]+ ggtoad[[2]]+ ggtoad[[3]]
 ```

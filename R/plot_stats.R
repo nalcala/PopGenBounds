@@ -32,11 +32,9 @@ plot_stats <- function(Diff_loci, K=2, title="") {
 
   lcnec.tib_clean <- turn_diff_in_tibble(Diff_loci)
 
-  gglcnec = ggbounds_new(M=lcnec.tib_clean$M,
-                         FST=lcnec.tib_clean$FST,
-                         GpST=lcnec.tib_clean$GpST,
-                         D=lcnec.tib_clean$D,
-                         K=K)
+  gglcnec = lapply(c(FALSE, TRUE), function(n)
+    ggbounds(M=lcnec.tib_clean$M, FST=lcnec.tib_clean$FST, GpST=lcnec.tib_clean$GpST,
+             D=lcnec.tib_clean$D, K=K, normalize=n))       # [[1]] raw, [[2]] normalised
 
   combined_plot <-
     (gglcnec[[1]][[1]] + gglcnec[[2]][[1]]) /
@@ -176,7 +174,7 @@ plot_diff_over_samples <- function(diff_stats, K, is_normalised=FALSE){
     lnen.tib <- turn_diff_in_tibble(d_stats)
 
     if (is_normalised == FALSE){
-      plot_gg <- ggbounds_raw(M=lnen.tib$M,
+      plot_gg <- ggbounds(M=lnen.tib$M,
                               FST=lnen.tib$FST,
                               GpST=lnen.tib$GpST,
                               D=lnen.tib$D,
@@ -194,11 +192,11 @@ plot_diff_over_samples <- function(diff_stats, K, is_normalised=FALSE){
       })
     }
     else if (is_normalised == TRUE){
-      plot_gg <- ggbounds_norm(M=lnen.tib$M,
-                               FST=lnen.tib$FST,
-                               GpST=lnen.tib$GpST,
-                               D=lnen.tib$D,
-                               K=K)
+      plot_gg <- ggbounds(M=lnen.tib$M,
+                          FST=lnen.tib$FST,
+                          GpST=lnen.tib$GpST,
+                          D=lnen.tib$D,
+                          K=K, normalize=TRUE)
       plot_gg <- lapply(plot_gg, function(p) {
         # Round x-axis labels to 1 decimal place
         p + scale_x_continuous(labels = function(x) round(x, 1))
