@@ -96,7 +96,7 @@ table(mono$locus)            # number of monomorphic pairs per locus
 res <- boot_res_global
 get <- function(s) sapply(res$estimate, function(d) d$value[d$statistic == s])
 
-ggtoad <- ggbounds_raw(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
+ggtoad <- ggbounds(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
                        K = 47, ci = res$mean, density_colors = FALSE, ci_style="bands")
 
 ggtoad[[1]] + ggtoad[[2]] + ggtoad[[3]]
@@ -158,7 +158,7 @@ sem_tab
 #sem_tab$value_lower[sem_tab$statistic == "M"] <- sem_tab$value[sem_tab$statistic == "M"]
 #sem_tab$value_upper[sem_tab$statistic == "M"] <- sem_tab$value[sem_tab$statistic == "M"]
 
-gg <- ggbounds_raw(M = get_g("M"), FST = get_g("FST"), GpST = get_g("G'ST"), D = get_g("D"),
+gg <- ggbounds(M = get_g("M"), FST = get_g("FST"), GpST = get_g("G'ST"), D = get_g("D"),
                    K = 47, ci = sem_tab, ci_style = "cross", mean_style = "bound", mean_linetype = "dotted",
                    ci_color = "red", ci_linewidth = 0.6, ci_alpha=0.08, density_colors = F)
 
@@ -179,7 +179,7 @@ sem_tab[, c("statistic", "sem")]
 pts <- do.call(rbind, res_pw$estimate)                 # all loci and pairs
 get <- function(s) pts$value[pts$statistic == s]
 
-ggtoad_pw = ggbounds_raw(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
+ggtoad_pw = ggbounds(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
              K = 2, relative_density = FALSE, density_limits = c(0, 5000), 
              density_colors = TRUE, mean_style = "bound")
 
@@ -198,7 +198,7 @@ gg_pairs
 pts <- do.call(rbind, res_pw$estimate)                 # all loci and pairs
 get <- function(s) pts$value[pts$statistic == s]
 
-ggtoad_pw = ggbounds_raw(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
+ggtoad_pw = ggbounds(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
              K = 2, ci = res_pw$overall, relative_density = FALSE, density_limits = c(0, 5000), density_colors = TRUE)
 
 gg_pairs <- (ggtoad_pw[[1]] + guides(color = "none")) +
@@ -277,7 +277,7 @@ se_tab_pw
 
 ```{r}
 
-gg_pw <- ggbounds_raw(M = get("M"), FST = get("FST"),
+gg_pw <- ggbounds(M = get("M"), FST = get("FST"),
                       GpST = get("G'ST"), D = get("D"),
                       K = 2, ci = se_tab_pw, ci_style = "cross", mean_style = "bound",
                       mean_linetype = "dotted",
@@ -592,7 +592,7 @@ write_xlsx(list(README             = readme,
 plot_locus <- function(l) {
   d <- res_pw$estimate[[l]]
   g <- function(s) d$value[d$statistic == s]
-  p <- ggbounds_raw(M = g("M"), FST = g("FST"), GpST = g("G'ST"), D = g("D"), K = 2,
+  p <- ggbounds(M = g("M"), FST = g("FST"), GpST = g("G'ST"), D = g("D"), K = 2,
                     relative_density = FALSE, density_limits = c(0, 600))
   p[[1]] <- p[[1]] + ggtitle(l)
   p[[1]] + p[[2]] + p[[3]]

@@ -119,7 +119,7 @@ obs <- diff_biallelic(CCF)                                   # loci x 4
 stat_names <- colnames(obs)
 
 # check that the plot is consistent with previous results
-gg <- ggbounds_raw(M = obs[, "M"], FST = obs[, "FST"], GpST = obs[, "G'ST"], D = obs[, "D"],
+gg <- ggbounds(M = obs[, "M"], FST = obs[, "FST"], GpST = obs[, "G'ST"], D = obs[, "D"],
                    K = ncol(CCF))
 gg[[1]] + gg[[2]] + gg[[3]]
 

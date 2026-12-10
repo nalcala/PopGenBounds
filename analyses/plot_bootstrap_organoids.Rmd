@@ -194,7 +194,7 @@ plot(M, f$value_upper - f$value_lower, pch = 16, cex = 0.4,
 plot_experiment <- function(e) {
   est <- res_ccf[[e]]$estimate
   get <- function(s) est$value[est$statistic == s]
-  gg  <- ggbounds_raw(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
+  gg  <- ggbounds(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
                       K = prep[[e]]$K, ci = res_ccf[[e]]$mean,
                       ci_style = "bands", mean_style = "crosshair", ci_alpha = 0.4)
   gg[[1]] <- gg[[1]] + ggtitle(e)
@@ -260,7 +260,7 @@ reps <- lapply(1:10, function(b) diff_biallelic(ccf_resample(CCF, DP)))
 
 # one row of three panels (FST, G'ST, D) from a loci x 4 matrix
 bounds_row <- function(mat, title) {
-  gg <- ggbounds_raw(M = mat[, "M"], FST = mat[, "FST"], GpST = mat[, "G'ST"], D = mat[, "D"],
+  gg <- ggbounds(M = mat[, "M"], FST = mat[, "FST"], GpST = mat[, "G'ST"], D = mat[, "D"],
                      K = p$K, density_colors = TRUE, mean_style = "bound")
   gg[[1]] <- gg[[1]] + ggtitle(title)
   gg[[1]] + gg[[2]] + gg[[3]]
@@ -276,7 +276,7 @@ bounds_row(reps[[3]], "replicate 3")
 ```{r}
 boot_all <- do.call(rbind, reps)                      # all replicates stacked: (10 x loci) x 4
 
-gg <- ggbounds_raw(M = obs[, "M"], FST = obs[, "FST"], GpST = obs[, "G'ST"], D = obs[, "D"],
+gg <- ggbounds(M = obs[, "M"], FST = obs[, "FST"], GpST = obs[, "G'ST"], D = obs[, "D"],
                    K = p$K, density_colors = TRUE, point_color = "black", mean_style = "bound")
 
 
@@ -301,7 +301,7 @@ obs <- diff_biallelic(CCF)
 set.seed(2021)
 rep1 <- diff_biallelic(ccf_resample(CCF, DP))         # one bootstrap replicate
 
-gg <- ggbounds_raw(M = obs[, "M"], FST = obs[, "FST"], GpST = obs[, "G'ST"], D = obs[, "D"],
+gg <- ggbounds(M = obs[, "M"], FST = obs[, "FST"], GpST = obs[, "G'ST"], D = obs[, "D"],
                    K = p$K, density_colors = TRUE, point_color = "black", mean_style = "bound")
 
 add_boot <- function(plot, boot_mat, stat) {

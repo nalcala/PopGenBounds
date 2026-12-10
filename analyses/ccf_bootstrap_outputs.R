@@ -76,7 +76,7 @@ ggsave(file.path(dir_out, "figures/Fig_caterpillar_organoids.pdf"), fig_caterpil
 ggsave(file.path(dir_out, "figures/Fig_caterpillar_organoids_norm.pdf"), fig_caterpillar_norm,
        width = 1.6 * n, height = 1.6 * 3)
 # ===============================================================
-# 2. Bounds plots (ggbounds_raw): one row per experiment
+# 2. Bounds plots (ggbounds): one row per experiment
 # ===============================================================
 
 # ---- settings: column order and titles, as in the paper ----
@@ -103,7 +103,7 @@ make_block <- function(plot_lists, x_limits = c(0, 1)) {
 }
 
 # ---- (a) raw statistics, with bootstrap crosshair ----
-# ---- SEM table for one experiment, in the format ggbounds_raw() expects ----
+# ---- SEM table for one experiment, in the format ggbounds() expects ----
 sem_ci <- function(e, stats = c("M", "FST", "G'ST", "D")) {
   t <- sem_ccf[sem_ccf$experiment == e & sem_ccf$statistic %in% stats, ]
   data.frame(statistic   = t$statistic,
@@ -115,7 +115,7 @@ sem_ci <- function(e, stats = c("M", "FST", "G'ST", "D")) {
 bounds_list <- lapply(experiments, function(e) {
   est <- res_ccf[[e]]$estimate
   get <- function(s) est$value[est$statistic == s]
-  ggbounds_raw(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
+  ggbounds(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
                K = prep[[e]]$K, ci = sem_ci(e),
                ci_style = "cross", mean_style = "bound", mean_linetype = "dashed",
                mean_linewidth = 0.6, mean_point_size = 2.5,
@@ -128,33 +128,15 @@ names(bounds_list) <- experiments
 fig_raw <- make_block(bounds_list, x_limits = c(0, 1))
 
 # ---- (b) normalised statistics, from the raw values ----
-add_sem_bar <- function(p, x, y, se_x, se_y, colour = "red", linewidth = 0.6, cap = 0.05) {
-  p +
-    geom_errorbar(data = data.frame(x = x, ymin = y - se_y, ymax = y + se_y),        # vertical: statistic
-                  aes(x = x, ymin = ymin, ymax = ymax), inherit.aes = FALSE,
-                  colour = colour, linewidth = linewidth, width = cap) +
-    geom_errorbar(data = data.frame(y = y, xmin = x - se_x, xmax = x + se_x),        # horizontal: M
-                  aes(y = y, xmin = xmin, xmax = xmax), inherit.aes = FALSE,
-                  colour = colour, linewidth = linewidth, width = cap, orientation = "y")
-}
-
-norm_stats <- c("FST_norm", "G'ST_norm", "D_norm")
-
 norm_list <- lapply(experiments, function(e) {
   est <- res_ccf[[e]]$estimate
   get <- function(s) est$value[est$statistic == s]
-  panels <- ggbounds_norm(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
-                K = prep[[e]]$K, mean_point_size = 2.5, mean_linewidth=0.6, show_colorbar = TRUE)
-
-  t <- sem_ccf[sem_ccf$experiment == e, ]
-  mean_M <- t$value[t$statistic == "M"]
-  sem_M  <- t$SEM_loci[t$statistic == "M"]
-  for (k in seq_along(norm_stats)) {
-    s <- norm_stats[k]
-    panels[[k]] <- add_sem_bar(panels[[k]], x = mean_M, y = t$value[t$statistic == s],
-                               se_x = sem_M, se_y = t$SEM_loci[t$statistic == s])
-  }
-  panels
+  ggbounds(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
+           K = prep[[e]]$K, normalize = TRUE, ci = sem_ci(e, stats = c("M", stats_norm)),
+           ci_style = "cross", mean_style = "bound", mean_linetype = "dashed",
+           mean_linewidth = 0.6, mean_point_size = 2.5,
+           ci_color = "red", ci_linewidth = 0.6, ci_cap = 0.05,
+           density_colors = TRUE, show_colorbar = TRUE)
 })
 names(norm_list) <- experiments
 
@@ -243,11 +225,11 @@ ggsave(file.path(dir_out, "figures/Fig_organoids_raw_norm_points_only.svg"), fig
 
 
 
-# one ggbounds_raw() call per experiment: returns list(FST panel, G'ST panel, D panel)
+# one ggbounds() call per experiment: returns list(FST panel, G'ST panel, D panel)
 bounds_list <- lapply(experiments, function(e) {
   est <- res_ccf[[e]]$estimate
   get <- function(s) est$value[est$statistic == s]
-  ggbounds_raw(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
+  ggbounds(M = get("M"), FST = get("FST"), GpST = get("G'ST"), D = get("D"),
                K = prep[[e]]$K, ci = res_ccf[[e]]$mean,
                ci_style = "cross", mean_style = "crosshair",
                ci_linewidth = 0.5, ci_cap = 0.03,
