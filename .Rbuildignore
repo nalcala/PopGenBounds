@@ -3,3 +3,5 @@
 ^LICENSE\.md$
 ^data-raw$
 ^analyses$
+^to_delete$
+^cleanup_plan\.md$

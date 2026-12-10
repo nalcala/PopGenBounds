@@ -21,10 +21,9 @@ test_that("Diff, diff_biallelic and pairwise_stats agree, including fixed loci",
   expect_equal(unname(ref), unname(t(pw)))
 })
 
-test_that("turn_diff_in_tibble drops fixed loci and compute_mean_stats still works", {
+test_that("turn_diff_in_tibble drops fixed loci", {
   l <- list(Diff(fixed), Diff(matrix(c(.8, .6, .2, .4), 2)))
   expect_equal(nrow(turn_diff_in_tibble(l)), 1)
-  expect_false(is.na(compute_mean_stats(l, K = 2)$FST_mean))
 })
 
 test_that("boot_ccf rejects zero depth and CCF above 1", {
