@@ -9,16 +9,21 @@
 # ---------------------------------------------------------------
 
 
-#' Prepare subclonal-fraction (CCF) data
+#' Prepare subclonal-fraction (CCF) data from DPClust output
 #'
-#' Flattens a DPClust-style table and keeps the loci used for differentiation
-#' statistics: subclonal mutations (`Clonal == "FALSE"`) whose subclonal
-#' fraction is non-zero in at least one sub-population.
+#' Flattens a table of DPClust results (as in [organoids_ccf_data]) and keeps
+#' the loci used for differentiation statistics: subclonal mutations
+#' (`Clonal == "FALSE"`) whose subclonal fraction is non-zero in at least one
+#' sub-population.
 #'
-#' @param raw Data frame with one row per locus, a matrix column
-#'   `subclonal.fractions` (one column per sub-population), a matrix column `DP`
-#'   (read depths, same sub-populations) and a column `Clonal` (`"TRUE"`,
-#'   `"FALSE"` or `"Uncertain"`), as in [organoids_ccf_data].
+#' For CCFs from other tools, skip this step: pass the matrix of subclonal
+#' fractions (loci x sub-populations) directly to [diff_biallelic()], and the
+#' fractions with their read depths to [boot_ccf()].
+#'
+#' @param raw Data frame in the DPClust format, one row per locus, with a matrix
+#'   column `subclonal.fractions` (one column per sub-population), a matrix
+#'   column `DP` (read depths, same sub-populations) and a column `Clonal`
+#'   (`"TRUE"`, `"FALSE"` or `"Uncertain"`).
 #' @return A list with `data` (flat data frame of the kept loci), `ccf_cols` and
 #'   `dp_cols` (names of the CCF and depth columns, in the same order) and `K`
 #'   (number of sub-populations).

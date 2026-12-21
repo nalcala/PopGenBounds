@@ -2,15 +2,15 @@
 % Please edit documentation in R/ccf.R
 \name{ccf_prepare}
 \alias{ccf_prepare}
-\title{Prepare subclonal-fraction (CCF) data}
+\title{Prepare subclonal-fraction (CCF) data from DPClust output}
 \usage{
 ccf_prepare(raw)
 }
 \arguments{
-\item{raw}{Data frame with one row per locus, a matrix column
-\code{subclonal.fractions} (one column per sub-population), a matrix column \code{DP}
-(read depths, same sub-populations) and a column \code{Clonal} (\code{"TRUE"},
-\code{"FALSE"} or \code{"Uncertain"}), as in \link{organoids_ccf_data}.}
+\item{raw}{Data frame in the DPClust format, one row per locus, with a matrix
+column \code{subclonal.fractions} (one column per sub-population), a matrix
+column \code{DP} (read depths, same sub-populations) and a column \code{Clonal}
+(\code{"TRUE"}, \code{"FALSE"} or \code{"Uncertain"}).}
 }
 \value{
 A list with \code{data} (flat data frame of the kept loci), \code{ccf_cols} and
@@ -18,9 +18,15 @@ A list with \code{data} (flat data frame of the kept loci), \code{ccf_cols} and
 (number of sub-populations).
 }
 \description{
-Flattens a DPClust-style table and keeps the loci used for differentiation
-statistics: subclonal mutations (\code{Clonal == "FALSE"}) whose subclonal
-fraction is non-zero in at least one sub-population.
+Flattens a table of DPClust results (as in \link{organoids_ccf_data}) and keeps
+the loci used for differentiation statistics: subclonal mutations
+(\code{Clonal == "FALSE"}) whose subclonal fraction is non-zero in at least one
+sub-population.
+}
+\details{
+For CCFs from other tools, skip this step: pass the matrix of subclonal
+fractions (loci x sub-populations) directly to \code{\link[=diff_biallelic]{diff_biallelic()}}, and the
+fractions with their read depths to \code{\link[=boot_ccf]{boot_ccf()}}.
 }
 \examples{
 p <- ccf_prepare(organoids_ccf_data$LNET6)
