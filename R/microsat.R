@@ -43,7 +43,7 @@ microsat_genotypes <- function(data, pop_col = 2, id_col = 1,
 #'
 #' @param genotypes Table from `microsat_genotypes()`.
 #' @return Named list of sorted allele vectors, one per locus.
-#' @export
+#' @keywords internal
 microsat_allele_levels <- function(genotypes) {
   n_loci <- (ncol(genotypes) - 2) / 2
   out <- lapply(seq_len(n_loci), function(i)

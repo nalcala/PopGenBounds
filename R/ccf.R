@@ -1,60 +1,39 @@
 # ---------------------------------------------------------------
-# ccf_bootstrap.R
-# Bootstrap of sequencing read sampling for biallelic subclonal-fraction
-# (CCF) data -- simplest version (step 1): depth and CCF only.
+# ccf.R
+# Subclonal-fraction (CCF) data: input preparation and the optional
+# read-sampling bootstrap.
 #
-# Each locus (row): CCF in K sub-populations and the read depth at that
-# position in each sub-population. In each replicate, new CCFs are drawn as
-#     CCF* = Binomial(DP, CCF) / DP
-# and the differentiation statistics are recomputed.
-#
-#   res <- boot_ccf(data, ccf_cols, dp_cols, B = 1000)
-#   res$estimate   # per locus: statistic, value, intervals
-#   res$mean       # mean over loci, with intervals
-#
-# Requires boot_ci_core() from bootstrap.R.
+#   p   <- ccf_prepare(organoids_ccf_data$LNET6)
+#   s   <- diff_biallelic(as.matrix(p$data[p$ccf_cols]))   # statistics per locus
+#   res <- boot_ccf(p$data, p$ccf_cols, p$dp_cols, B = 1000)  # optional
 # ---------------------------------------------------------------
 
 
-#' Differentiation statistics for biallelic loci (vectorised)
+#' Prepare subclonal-fraction (CCF) data
 #'
-#' Same formulas as [Diff()] applied to the matrix `cbind(p, 1 - p)` of each
-#' locus, computed for all loci at once.
+#' Flattens a DPClust-style table and keeps the loci used for differentiation
+#' statistics: subclonal mutations (`Clonal == "FALSE"`) whose subclonal
+#' fraction is non-zero in at least one sub-population.
 #'
-#' @param P Matrix (loci x sub-populations) of frequencies of the first allele
-#'   (e.g. subclonal fractions).
-#' @param exclude_fixed If `TRUE` (default), loci without variation (mean
-#'   frequency 0 or 1, i.e. M = 1) get `NA` for all statistics.
-#' @param normalize If `TRUE` (default), also return each statistic divided by
-#'   its upper bound at the locus's \eqn{M} (normalised statistics).
-#'
-#' @return Matrix with one row per locus and columns `M`, `FST`, `G'ST` and `D`;
-#'   if `normalize = TRUE`, also `FST_norm`, `G'ST_norm` and `D_norm`, the
-#'   statistics divided by their upper bounds ([Fup()], [Gpup()], [Dup()]) at
-#'   the locus's \eqn{M}. Loci without variation (\eqn{M = 1}) are `NA` if
-#'   `exclude_fixed = TRUE`.
+#' @param raw Data frame with one row per locus, a matrix column
+#'   `subclonal.fractions` (one column per sub-population), a matrix column `DP`
+#'   (read depths, same sub-populations) and a column `Clonal` (`"TRUE"`,
+#'   `"FALSE"` or `"Uncertain"`), as in [organoids_ccf_data].
+#' @return A list with `data` (flat data frame of the kept loci), `ccf_cols` and
+#'   `dp_cols` (names of the CCF and depth columns, in the same order) and `K`
+#'   (number of sub-populations).
 #' @export
-diff_biallelic <- function(P, exclude_fixed = TRUE, normalize = TRUE) {
-  K    <- ncol(P)
-  pbar <- rowMeans(P)
-  HS   <- rowMeans(2 * P * (1 - P))          # = mean over sub-populations of 1 - p^2 - (1 - p)^2
-  HT   <- 2 * pbar * (1 - pbar)              # = 1 - pbar^2 - (1 - pbar)^2
-  M    <- pmax(pbar, 1 - pbar)               # = max(colMeans(cbind(p, 1 - p)))
-  FST  <- ifelse(HT < 1e-12, 0, 1 - HS / HT)
-  GpST <- FST * (K - 1 + HS) / (K - 1) / (1 - HS)
-  D <- K / (K - 1) * (HT - HS) / (1 - HS)
-
-  out <- cbind(M = M, FST = FST, "G'ST" = GpST, D = D)
-
-  if (normalize){
-    out <- cbind(out,
-                 FST_norm    = FST  / Fup(K, M),       # value / upper bound at this locus's M
-                 "G'ST_norm" = GpST / Gpup(K, M),
-                 D_norm      = D    / Dup(K, M))
-  }
-
-  if (exclude_fixed) out[HT < 1e-12, ] <- NA
-  out
+#'
+#' @examples
+#' p <- ccf_prepare(organoids_ccf_data$LNET6)
+#' p$K
+#' head(diff_biallelic(as.matrix(p$data[p$ccf_cols])))
+ccf_prepare <- function(raw) {
+  flat     <- do.call(data.frame, c(as.list(raw), check.names = FALSE))   # matrix columns -> columns
+  ccf_cols <- grep("^subclonal\\.fractions\\.", names(flat), value = TRUE)
+  dp_cols  <- sub("^subclonal\\.fractions\\.", "DP.", ccf_cols)
+  keep     <- flat$Clonal %in% "FALSE" & rowSums(as.matrix(flat[ccf_cols]) != 0) > 0
+  list(data = flat[keep, ], ccf_cols = ccf_cols, dp_cols = dp_cols, K = length(ccf_cols))
 }
 
 

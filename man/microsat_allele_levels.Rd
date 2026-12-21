@@ -17,3 +17,4 @@ All distinct alleles observed at each locus, sorted by size. Pass the set
 from the original data to \code{microsat_freq()} so that resampled data give
 matrices with identical columns.
 }
+\keyword{internal}
