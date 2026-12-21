@@ -26,3 +26,11 @@ names(Toad_microsat_freq) = paste0("locus_",colnames(toad_raw)[seq(4,23,2)])
 
 use_data(Toad_microsat_freq, toad_genotypes, overwrite = T)
 
+# Neuroendocrine tumour organoids example from Dayton et al 2023
+# data application: subclonal fractions (CCF) of 7 of the 10 experiments
+load("data-raw/Organoids_CCF_clusters_dataset_fracs_list.RData")
+organoids_ccf_data <- dataset_fracs_list[c("SINET8", "SINET9", "LNET6", "LNET10",
+                                           "LCNEC3", "LCNEC4", "PANEC1")]
+
+use_data(organoids_ccf_data, overwrite = T)
+
