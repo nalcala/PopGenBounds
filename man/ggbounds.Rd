@@ -19,7 +19,7 @@ ggbounds(
   ci = NULL,
   mean_style = c("crosshair", "bound"),
   mean_linetype = "solid",
-  mean_linewidth = NULL,
+  mean_linewidth = 0.6,
   mean_point_size = 2,
   mean_label = normalize,
   ci_style = c("bands", "cross"),
@@ -71,7 +71,7 @@ segment from 0 to the upper bound at the mean of \eqn{M}).}
 \item{mean_linetype}{Line type of the red segment when \code{mean_style = "bound"},
 e.g. \code{"solid"} (default), \code{"dashed"} or \code{"dotted"}.}
 
-\item{mean_linewidth}{Width of the segment marking the mean of M,
+\item{mean_linewidth}{Width of the segment marking the mean of M (default 0.6),
 drawn up to the boundary. Ignored when \code{mean_style = "crosshair"}.
 Default is 0.6.}
 

@@ -36,7 +36,7 @@
 #'   segment from 0 to the upper bound at the mean of \eqn{M}).
 #' @param mean_linetype Line type of the red segment when `mean_style = "bound"`,
 #'   e.g. `"solid"` (default), `"dashed"` or `"dotted"`.
-##' @param mean_linewidth Width of the segment marking the mean of M,
+#' @param mean_linewidth Width of the segment marking the mean of M (default 0.6),
 #'   drawn up to the boundary. Ignored when `mean_style = "crosshair"`.
 #'   Default is 0.6.
 #' @param ci_style How to draw the intervals: `"bands"` (shaded bands across
@@ -61,7 +61,7 @@
 ggbounds <- function(M, FST, GpST = NULL, D = NULL, K = 2, normalize = FALSE, show_colorbar = FALSE,
                          density_colors = TRUE, relative_density = TRUE, density_limits = NULL,
                          point_color = "grey30", ci = NULL, mean_style = c("crosshair", "bound"),
-                         mean_linetype = "solid", mean_linewidth = NULL, mean_point_size = 2,
+                         mean_linetype = "solid", mean_linewidth = 0.6, mean_point_size = 2,
                          mean_label = normalize,
                          ci_style = c("bands", "cross"),
                          ci_color = "black", ci_linewidth = 1.5, ci_cap = 0.05, ci_alpha = 0.15,
