@@ -2,6 +2,6 @@
 ^\.Rproj\.user$
 ^LICENSE\.md$
 ^data-raw$
-^analyses$
+^paper_scripts$
 ^to_delete$
 ^cleanup_plan\.md$

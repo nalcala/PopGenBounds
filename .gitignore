@@ -6,3 +6,5 @@
 inst/doc
 vignettes/*_files/
 .Rproj.user/
+cleanup_plan.md
+paper_scripts/output/

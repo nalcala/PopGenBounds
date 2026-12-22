@@ -1,0 +1,46 @@
+# Paper figures and tables
+
+Scripts that make the data-application figures and tables of Lim et al. (*Evolution*, accepted):
+"Unifying differentiation statistics at multiallelic loci: FST, G'ST, and D maximize under the same allele frequency configurations".
+
+This folder is part of the repository (and of its Zenodo archive) but not of the installed R package.
+
+## How to run
+
+Install PopGenBounds, plus `ggplot2`, `patchwork` and `writexl`. Then, from the package root folder:
+
+```r
+source("paper_scripts/fig7_toad.R")
+```
+
+Figures and tables are written to `paper_scripts/output/`.
+
+## Which script makes which output
+
+| Output | Script | Needs the bootstrap results |
+|---|---|---|
+| Figure 3 | `fig3_areas.R` | no |
+| Figure 4, table of K and SNV counts | `fig4_loci_counts.R` (prints it; the figure was drawn in BioRender) | no |
+| Figure 7 | `fig7_toad.R` | no |
+| Figure 8 | `fig8_organoids_means.R` | no |
+| Figure S3 | `figS3_toad_caterpillar.R` | toad |
+| Figure S4 | `figS4_organoids_bounds.R` | no |
+| Figure S5 | `figS5_organoids_caterpillar.R` | organoids |
+| Table S1 | `tableS1_toad.R` | toad |
+| Table S2 | `tableS2_organoids.R` | organoids |
+
+The bootstrap results (B = 1000, `set.seed(2021)`) are saved in `results/`, so these scripts run in seconds. To recompute them (several minutes each):
+
+- `toad_bootstrap.R` writes `results/toad_bootstrap_B1000.rds`.
+- `organoids_bootstrap.R` writes `results/organoids_bootstrap_B1000.rds`.
+
+`helpers.R` holds the setup shared by all scripts; `helpers_organoids.R` adds the per-locus organoid statistics used by Figs. 4, 8 and S4.
+
+`plot_2d_freq.R` isn't used for the paper. It plots the subclonal fractions of one organoid experiment, coloured by DPClust cluster, to inspect the clustering.
+
+## Data
+
+- Toad microsatellites: `toad_genotypes` (Pröhl et al. 2021, doi:10.1007/s10592-021-01350-5).
+- Organoid subclonal fractions: `organoids_ccf_data` (Dayton et al. 2023, doi:10.1016/j.ccell.2023.11.007; Alcala et al. 2024, doi:10.1093/gigascience/giae008).
+
+See `data-raw/DATASET.R` for how they were built.
