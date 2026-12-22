@@ -36,6 +36,10 @@ The bootstrap results (B = 1000, `set.seed(2021)`) are saved in `results/`, so t
 
 `helpers.R` holds the setup shared by all scripts; `helpers_organoids.R` adds the per-locus organoid statistics used by Figs. 4, 8 and S4.
 
+`toad_diagnostics.R` prints descriptive checks on the toad data: individuals per population, and per locus the number of alleles, global M and the number of monomorphic populations and of pairs with M = 1 (excluded from the pairwise analyses).
+
+`organoids_diagnostics.R` prints data checks on the loci kept by `ccf_prepare()` (duplicated mutations, missing values, maximum CCF) and the sequencing depth per experiment and sample, which sets the width of the bootstrap intervals.
+
 `plot_2d_freq.R` isn't used for the paper. It plots the subclonal fractions of one organoid experiment, coloured by DPClust cluster, to inspect the clustering.
 
 ## Data
