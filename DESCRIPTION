@@ -1,14 +1,17 @@
 Package: PopGenBounds
 Type: Package
 Title: Bounds on population-genetic statistics
-Version: 0.1.0
-Authors@R: 
-    person("Nicolas", "Alcala", email="alcalan@iarc.fr", role = c("aut", "cre"),comment=c(ORCID = "0000-0002-5961-5064"))
+Version: 1.0.0
+Authors@R: c(
+    person("Yuliya", "Lim", role = "aut", comment = c(ORCID = "0009-0008-7995-9893")),
+    person("Nicolas", "Alcala", email="alcalan@iarc.fr", role = c("aut", "cre"),comment=c(ORCID = "0000-0002-5961-5064")))
 Maintainer: Nicolas Alcala <alcalan@iarc.fr>
 Description: This package computes the range of possible values for
     various statistics from the population genetics literature. It considers
     different scenarios, and provides functions to plot data within these ranges.
 License: GPL (>= 3) + file LICENSE
+URL: https://github.com/nalcala/PopGenBounds
+BugReports: https://github.com/nalcala/PopGenBounds/issues
 Encoding: UTF-8
 LazyData: true
 Imports:
@@ -19,12 +22,10 @@ Imports:
     magrittr, 
     tibble,
     tidyr,
-    patchwork,
-    scales,
-    svglite,
-    glue
+    scales
 Suggests:
     knitr,
+    patchwork,
     rmarkdown,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
