@@ -4,8 +4,8 @@ Title: Bounds on population-genetic statistics
 Version: 1.0.0
 Authors@R: c(
     person("Yuliya", "Lim", role = "aut", comment = c(ORCID = "0009-0008-7995-9893")),
-    person("Nicolas", "Alcala", email="alcalan@iarc.fr", role = c("aut", "cre"),comment=c(ORCID = "0000-0002-5961-5064")))
-Maintainer: Nicolas Alcala <alcalan@iarc.fr>
+    person("Nicolas", "Alcala", email="alcalan@iarc.who.int", role = c("aut", "cre"),comment=c(ORCID = "0000-0002-5961-5064")))
+Maintainer: Nicolas Alcala <alcalan@iarc.who.int>
 Description: This package computes the range of possible values for
     various statistics from the population genetics literature. It considers
     different scenarios, and provides functions to plot data within these ranges.

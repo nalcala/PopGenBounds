@@ -1,5 +1,5 @@
 # Pairwise scatter plots of subclonal fractions, coloured by DPClust cluster.
-# Moved out of the package (not used by package functions); load with source("analyses/plot_2d_freq.R").
+# Moved out of the package (not used by package functions); load with source("paper_scripts/plot_2d_freq.R").
 library(ggplot2)
 library(patchwork)
 

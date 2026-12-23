@@ -22,7 +22,7 @@ devtools::install_github("nalcala/PopGenBounds", dependencies = TRUE, build_vign
 - `vignette("Toad", package = "PopGenBounds")`: multiallelic loci (microsatellites), with statistics per locus and per pair of subpopulations, and bootstrap confidence intervals
 - `vignette("Organoids", package = "PopGenBounds")`: biallelic loci (somatic mutations in tumors and their organoids)
 
-The scripts and saved results for the figures and tables of Lim et al. (2026) are in [paper_scripts](paper_scripts).
+The scripts and saved results for Figures 3–8 and the supplementary figures and tables of Lim et al. (2026) are in [paper_scripts](paper_scripts).
 
 ## Usage
 
