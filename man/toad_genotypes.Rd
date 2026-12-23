@@ -18,7 +18,7 @@ pair is named after the locus.}
 }
 }
 \source{
-Pröhl et al. (2021) Conservation Genetics, \doi{10.1007/s10592-021-01350-5}
+Pröhl et al. (2021) Conservation Genetics 22:513--529, \doi{10.1007/s10592-021-01350-5}
 }
 \usage{
 toad_genotypes

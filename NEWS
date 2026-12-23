@@ -1,3 +1,16 @@
+Changes in version 1.0.0
++ Version used in Lim, Rosenberg & Alcala (2026), Evolution
++ New functions
+  o diff_biallelic: statistics and normalised statistics at many biallelic loci
+  o pairwise_stats, boot_pairwise: statistics for each pair of subpopulations
+  o boot_stat, boot_ccf: bootstrap confidence intervals
+  o sem, se_cluster: standard errors of the mean over loci or pairs
+  o microsat_genotypes, microsat_freq: input from microsatellite genotypes
+  o ccf_prepare: input from DPClust cancer cell fractions
++ ggbounds: option normalize to divide the statistics by their upper bounds, confidence intervals, and labels of the means
++ New data: toad_genotypes, Toad_microsat_freq, organoids_ccf_data
++ New vignettes: Toad (multiallelic loci) and Organoids (biallelic loci)
+
 Changes in version 0.1.0 (2022-02-26)
 + Initial version
   o added functions Diff, Fup, Dup, Gpup, and ggbounds

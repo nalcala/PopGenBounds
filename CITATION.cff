@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this package, please cite the article and the software."
+type: software
+title: "PopGenBounds: Bounds on population-genetic statistics"
+version: 1.0.0
+license: GPL-3.0-or-later
+repository-code: "https://github.com/nalcala/PopGenBounds"
+authors:
+  - family-names: Lim
+    given-names: Yuliya
+    orcid: "https://orcid.org/0009-0008-7995-9893"
+  - family-names: Alcala
+    given-names: Nicolas
+    orcid: "https://orcid.org/0000-0002-5961-5064"
+preferred-citation:
+  type: article
+  title: "Unifying differentiation statistics at multiallelic loci: FST, G'ST, and D maximize under the same allele frequency configurations"
+  journal: Evolution
+  year: 2026
+  status: in-press
+  authors:
+    - family-names: Lim
+      given-names: Yuliya
+    - family-names: Rosenberg
+      given-names: "Noah A."
+    - family-names: Alcala
+      given-names: Nicolas

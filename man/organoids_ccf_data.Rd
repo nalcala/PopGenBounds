@@ -3,19 +3,37 @@
 \docType{data}
 \name{organoids_ccf_data}
 \alias{organoids_ccf_data}
-\title{Subclonal fractions of somatic mutations in neuroendocrine tumour organoids}
+\title{Subclonal fractions of somatic mutations in neuroendocrine tumors and their organoids}
 \format{
-A named list of 7 data frames (one per sample), loci in rows:
-columns 3-4 (two sub-populations) or 3-5 (three sub-populations) hold the subclonal
-fractions, and column \code{Clonal} says whether the locus is clonal.
+\subsection{\code{organoids_ccf_data}}{
+
+A named list of 7 data frames, one per tumor, with one row per mutation. The columns
+marked with * are matrices with one column per sample: the tumor, then one or two
+organoid samples.
+\describe{
+\item{chr, pos}{Chromosome and position of the mutation}
+\item{subclonal.fractions*}{Fraction of cancer cells that carry the mutation}
+\item{best.assignment.likelihoods, all.assignment.likelihoods}{Likelihoods of the
+assignment of the mutation to its cluster, and to each cluster (matrix)}
+\item{Cluster}{DPClust cluster of the mutation, or \code{"Uncertain"}}
+\item{DP*}{Read depth at the position of the mutation}
+\item{allSameCN}{Logical; not used by the package}
+\item{Clonal}{Whether the mutation is clonal: \code{"TRUE"}, \code{"FALSE"} or \code{"Uncertain"}}
+}
+}
 }
 \source{
-Dayton et al. (2023)
+Dayton et al. (2023) Cancer Cell 41:2083--2099, \doi{10.1016/j.ccell.2023.11.007}.
+The sequencing data are available under controlled access from the European
+Genome-phenome Archive (EGAS00001005752).
 }
 \usage{
 organoids_ccf_data
 }
 \description{
-Data from Dayton et al. (2023): seven patient tumours, each with its derived organoid(s).
+Cancer cell fractions of somatic mutations in seven neuroendocrine tumors and the
+organoids derived from them (seven of the ten experiments of Dayton et al. 2023),
+estimated with DPClust from whole-genome sequencing data.
+\code{\link[=ccf_prepare]{ccf_prepare()}} selects the mutations used to measure differentiation.
 }
 \keyword{datasets}

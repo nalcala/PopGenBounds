@@ -1,14 +1,13 @@
-#' Yellow-bellied toad microsatellite data
+#' Allele frequencies of the yellow-bellied toad (Pröhl et al. 2021)
 #'
-#' Data from Prohl et al 2021
+#' Allele frequencies at 10 microsatellite loci in 47 subpopulations of
+#' *Bombina variegata*, computed from the genotypes in [toad_genotypes].
 #'
 #' @format ## `Toad_microsat_freq`
-#' A list of 10 matrices of allele frequencies, each with 47 rows (subpopulations) and a number of columns (alleles):
-#' \describe{
-#'   \item{row}{Subpopulation sampled}
-#'   \item{columm}{microsatellite allele}
-#' }
-#' @source <Prohl et al 2021>
+#' A named list of 10 matrices, one per locus (`locus_5F`, `locus_B13`, ...), with
+#' 47 rows (subpopulations) and one column per allele (fragment length in base pairs).
+#' Each row sums to 1.
+#' @source Pröhl et al. (2021) Conservation Genetics 22:513--529, \doi{10.1007/s10592-021-01350-5}
 "Toad_microsat_freq"
 
 #' Microsatellite genotypes of the yellow-bellied toad (Pröhl et al. 2021)
@@ -25,15 +24,31 @@
 #'     (fragment length in base pairs, `NA` = missing). The first column of each
 #'     pair is named after the locus.}
 #' }
-#' @source Pröhl et al. (2021) Conservation Genetics, \doi{10.1007/s10592-021-01350-5}
+#' @source Pröhl et al. (2021) Conservation Genetics 22:513--529, \doi{10.1007/s10592-021-01350-5}
 "toad_genotypes"
 
-#' Subclonal fractions of somatic mutations in neuroendocrine tumour organoids
+#' Subclonal fractions of somatic mutations in neuroendocrine tumors and their organoids
 #'
-#' Data from Dayton et al. (2023): seven patient tumours, each with its derived organoid(s).
+#' Cancer cell fractions of somatic mutations in seven neuroendocrine tumors and the
+#' organoids derived from them (seven of the ten experiments of Dayton et al. 2023),
+#' estimated with DPClust from whole-genome sequencing data.
+#' [ccf_prepare()] selects the mutations used to measure differentiation.
 #'
-#' @format A named list of 7 data frames (one per sample), loci in rows:
-#' columns 3-4 (two sub-populations) or 3-5 (three sub-populations) hold the subclonal
-#' fractions, and column `Clonal` says whether the locus is clonal.
-#' @source Dayton et al. (2023)
+#' @format ## `organoids_ccf_data`
+#' A named list of 7 data frames, one per tumor, with one row per mutation. The columns
+#' marked with * are matrices with one column per sample: the tumor, then one or two
+#' organoid samples.
+#' \describe{
+#'   \item{chr, pos}{Chromosome and position of the mutation}
+#'   \item{subclonal.fractions*}{Fraction of cancer cells that carry the mutation}
+#'   \item{best.assignment.likelihoods, all.assignment.likelihoods}{Likelihoods of the
+#'     assignment of the mutation to its cluster, and to each cluster (matrix)}
+#'   \item{Cluster}{DPClust cluster of the mutation, or `"Uncertain"`}
+#'   \item{DP*}{Read depth at the position of the mutation}
+#'   \item{allSameCN}{Logical; not used by the package}
+#'   \item{Clonal}{Whether the mutation is clonal: `"TRUE"`, `"FALSE"` or `"Uncertain"`}
+#' }
+#' @source Dayton et al. (2023) Cancer Cell 41:2083--2099, \doi{10.1016/j.ccell.2023.11.007}.
+#'   The sequencing data are available under controlled access from the European
+#'   Genome-phenome Archive (EGAS00001005752).
 "organoids_ccf_data"

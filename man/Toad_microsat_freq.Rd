@@ -3,24 +3,23 @@
 \docType{data}
 \name{Toad_microsat_freq}
 \alias{Toad_microsat_freq}
-\title{Yellow-bellied toad microsatellite data}
+\title{Allele frequencies of the yellow-bellied toad (Pröhl et al. 2021)}
 \format{
 \subsection{\code{Toad_microsat_freq}}{
 
-A list of 10 matrices of allele frequencies, each with 47 rows (subpopulations) and a number of columns (alleles):
-\describe{
-\item{row}{Subpopulation sampled}
-\item{columm}{microsatellite allele}
-}
+A named list of 10 matrices, one per locus (\code{locus_5F}, \code{locus_B13}, ...), with
+47 rows (subpopulations) and one column per allele (fragment length in base pairs).
+Each row sums to 1.
 }
 }
 \source{
-<Prohl et al 2021>
+Pröhl et al. (2021) Conservation Genetics 22:513--529, \doi{10.1007/s10592-021-01350-5}
 }
 \usage{
 Toad_microsat_freq
 }
 \description{
-Data from Prohl et al 2021
+Allele frequencies at 10 microsatellite loci in 47 subpopulations of
+\emph{Bombina variegata}, computed from the genotypes in \link{toad_genotypes}.
 }
 \keyword{datasets}

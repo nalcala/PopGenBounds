@@ -14,8 +14,15 @@ You can install this package from GitHub with the following R code:
 
 ``` r
 # install.packages("devtools")
-devtools::install_github("nalcala/PopGenBounds")
+devtools::install_github("nalcala/PopGenBounds", dependencies = TRUE, build_vignettes = TRUE)
 ```
+
+## Tutorials
+
+- `vignette("Toad", package = "PopGenBounds")`: multiallelic loci (microsatellites), with statistics per locus and per pair of subpopulations, and bootstrap confidence intervals
+- `vignette("Organoids", package = "PopGenBounds")`: biallelic loci (somatic mutations in tumors and their organoids)
+
+The scripts and saved results for the figures and tables of Lim et al. (2026) are in [paper_scripts](paper_scripts).
 
 ## Usage
 
@@ -55,7 +62,7 @@ ggbounds(M=Diff(popa)$value[1],FST=Diff(popa)$value[2],GpST = Diff(popa)$value[3
 ```
 
 ## Citations
-Lim, Y.,  Rosenberg, N. A., Alcala, N. (In prep)
+Lim, Y., Rosenberg, N. A., & Alcala, N. (2026). Unifying differentiation statistics at multiallelic loci: FST, G'ST, and D maximize under the same allele frequency configurations. Evolution, in press.
 
 Alcala, N., & Rosenberg, N. A. (2022). Mathematical constraints on F ST: multiallelic markers in arbitrarily many populations. Philosophical Transactions of the Royal Society B, 377(1852), 20200414.
 

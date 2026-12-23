@@ -5,3 +5,7 @@
 ^paper_scripts$
 ^to_delete$
 ^cleanup_plan\.md$
+^\.github$
+^simulations$
+^submission_todo\.md$
+^CITATION\.cff$
