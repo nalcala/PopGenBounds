@@ -1,8 +1,9 @@
 ---
-title: "Toad"
+title: "Differentiation at multiallelic loci: toad microsatellites"
 output: rmarkdown::html_vignette
+bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{Toad}
+  %\VignetteIndexEntry{Differentiation at multiallelic loci: toad microsatellites}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -14,106 +15,189 @@ knitr::opts_chunk$set(
 )
 ```
 
-This vignette shows an example analysis of yellow toad microsatellite data from Prohl et al. 2021, used to produce Figure 7 from Lim et al.
-
 ```{r setup}
 library(PopGenBounds)
-library(dplyr)
 library(ggplot2)
 library(patchwork)
 ```
 
-We load the dataset
-```{r}
-Toad_microsat_freq = PopGenBounds::Toad_microsat_freq
-toad_genotypes <- PopGenBounds::toad_genotypes
-```
+## Introduction
 
-# Plotting the allele frequency tables
-```{r}
-# allele frequency table for the first locus
-ggfreqtable(Toad_microsat_freq[[3]])
-```
+This vignette shows how to measure genetic differentiation at multiallelic loci with the differentiation statistics $F_{ST}$, $G'_{ST}$ and $D$, and how to interpret their values relative to their upper bounds.
 
-# Computing the statistics
-For all subpopulations together (K=47)
-```{r}
-Diff_toad = lapply(Toad_microsat_freq,Diff)
-```
+The range of values each statistic can take depends on the frequency of the most frequent allele, $M$, and on the number of subpopulations, $K$. When $M$ is high, the maximum possible value of the statistic is low, so a low value does not necessarily mean low differentiation. PopGenBounds computes the statistics together with these upper bounds and plots each statistic against $M$ with its bound, so that the observed values can be compared against feasible values at that $M$ [@lim2026].
 
-For pairs of subpopulations (K=2)
-```{r}
-Diff_toad_pairs = lapply(Toad_microsat_freq,function(f){sapply(1:46, function(i){ sapply((i+1):47, function(j) Diff(f[c(i,j),])$value)})} )
-```
+As an example, we use microsatellite genotypes of the yellow-bellied toad (*Bombina variegata*), from 47 populations genotyped at 10 loci [@prohl2021]. We compute the statistics for all populations together ($K = 47$) and for each pair of populations ($K = 2$), and estimate their uncertainty by bootstrap.
 
-# Computing bootstrap confidence intervals
-For all subpopulations together (K=47)
-```{r}
-set.seed(25)
-res <- boot_stat(toad_genotypes, stat_fun = Diff, B = 10, type="basic")
-res$mean             # check the labels in the 'statistic' column
-```
+The scripts that reproduce the figures and tables of @lim2026 are in the `paper_scripts/` folder of the package repository.
 
+## From genotypes to allele frequencies
+
+`toad_genotypes` has one row per individual: an identifier (`id`), its population (`pop`), and two columns per locus, one for each allele (microsatellite allele sizes).
 
 ```{r}
-#out_dir <- "C:/Users/limy/OneDrive - International Agency for Research on Cancer/Documents/NoahCollab/code/output"
-#write.csv(res$mean, file.path(out_dir, "toad_mean_ci_ratio_of_averages.csv"), row.names = FALSE)
+head(toad_genotypes[, 1:6])
 ```
+
+`microsat_freq()` turns the genotypes into a list with one allele frequency matrix per locus. Each matrix has one row per population and one column per allele, and each row sums to 1.
 
 ```{r}
-# save bootstrap statistics
-per_locus <- do.call(rbind, lapply(names(res$estimate), function(l)
-  cbind(locus = l, res$estimate[[l]])))
-
-#write.csv(per_locus, "../../output/toad_per_locus_basic_ci.csv", row.names = FALSE)
+freq <- microsat_freq(toad_genotypes)
+names(freq)
+dim(freq[["5F"]])      # 47 populations x 18 alleles
 ```
 
+`ggfreqtable()` shows a frequency matrix as a heatmap, with the frequency written in each cell. The full matrix of locus 5F has 47 rows, too many to read in one figure, so we show the first 10 populations and drop the alleles absent from all of them.
 
-# Plotting the data
-For K=47
-```{r}
-toad.tib = tibble(M=unlist( sapply(Diff_toad,function(x){x[1,2]})),
-                  FST=unlist( sapply(Diff_toad,function(x){x[2,2]})),
-                  GpST=unlist( sapply(Diff_toad,function(x){x[3,2]})),
-                  D=unlist( sapply(Diff_toad,function(x){x[4,2]})))
-
-ggtoad = ggbounds(M=toad.tib$M,FST=toad.tib$FST,GpST=toad.tib$GpST,D=toad.tib$D,K=47, ci=res$mean, density_colors = FALSE, ci_style="bands")
-
-ggtoad[[1]]+ ggtoad[[2]]+ ggtoad[[3]]
+```{r, fig.width = 7, fig.height = 4}
+f5 <- freq[["5F"]][1:10, ]
+ggfreqtable(f5[, colSums(f5) > 0])
 ```
 
+At locus 5F, several alleles are shared among populations at intermediate frequencies. Over all 47 populations, the frequency of the most frequent allele (allele 140) is $M = 0.56$.
+
+## Statistics at one locus
+
+`Diff()` computes $M$, $F_{ST}$, $G'_{ST}$ and $D$ from one frequency matrix, here locus 5F with all 47 populations ($K = 47$).
 
 ```{r}
-fig <- ggtoad[[1]] + ggtoad[[2]] + ggtoad[[3]] + plot_layout(guides = "collect")
-#ggsave("Toad_files/figures/toad_bounds_CI_bands_ratio_averages.pdf", fig, width = 7, height = 2.3)
+Diff(freq[["5F"]])
 ```
 
-For K=bp
+The `value` column holds the statistics. For each statistic, `bound` is its upper bound given the $M$ and $K$ of this locus, and `bound_closeness` is `value / bound`, the normalised statistic: 0 means no differentiation and 1 means the maximal differentiation possible at this $M$.
+
+The bounds are available as functions of $K$ and $M$: `Fup()`, `Gpup()` and `Dup()`. For the same $M$, the bound is lower with fewer populations:
 
 ```{r}
-toad.tib_pairs = tibble(M=as.numeric(sapply(Diff_toad_pairs, function(x) unlist(sapply(x,function(y){y[1,]})))),
-                  FST=as.numeric(sapply(Diff_toad_pairs, function(x) unlist(sapply(x,function(y){y[2,]})))),
-                  GpST=as.numeric(sapply(Diff_toad_pairs, function(x) unlist(sapply(x,function(y){y[3,]})))),
-                  D=as.numeric(sapply(Diff_toad_pairs, function(x) unlist(sapply(x,function(y){y[4,]})))) )
-
-# when M=1, no polymorphism, so we exclude the locus
-toad.tib_pairs = toad.tib_pairs %>% filter(M<1)
-
-ggtoad_pairs = ggbounds(M=toad.tib_pairs$M,FST=toad.tib_pairs$FST,GpST=toad.tib_pairs$GpST,D=toad.tib_pairs$D,K=2)
-
-ggtoad_pairs[[1]]+ ggtoad_pairs[[2]]+ ggtoad_pairs[[3]]
-
-#ggsave(filename = "Fig_toad.svg",((ggtoad_pairs[[1]]+ scale_color_viridis(limits=c(0,5000)) +guides(color="none")) + 
-#  (ggtoad_pairs[[2]]+ scale_color_viridis(limits=c(0,5000)) +guides(color="none") ) + 
-#  (ggtoad_pairs[[3]] + scale_color_viridis(limits=c(0,5000)))) / ((ggtoad[[1]]+ scale_color_viridis(limits=c(0,7)) +guides(color="none")) + 
-#  (ggtoad[[2]]+ scale_color_viridis(limits=c(0,7)) +guides(color="none") ) + 
-#  (ggtoad[[3]] + scale_color_viridis(limits=c(0,7)))),height = 2.3*2,width=3*3)
+Fup(K = 47, M = 0.56)
+Fup(K = 2, M = 0.56)
 ```
 
-```{r, fig.width = 8, fig.height = 3}
-gg_pairs <- ggtoad_pairs[[1]]+ scale_color_viridis_c(limits=c(0,5000)) +guides(color="none") + 
-  (ggtoad_pairs[[2]]+ scale_color_viridis_c(limits=c(0,5000)) +guides(color="none") ) + 
-  (ggtoad_pairs[[3]] + scale_color_viridis_c(limits=c(0,5000))) 
-gg_pairs
+## All populations together (K = 47)
+
+We apply `Diff()` to every locus, and `turn_diff_in_tibble()` gathers the values into one table, with one row per locus.
+
+```{r}
+glob <- lapply(freq, Diff)
+tib  <- turn_diff_in_tibble(glob)
+data.frame(locus = names(freq), round(tib, 3))
 ```
 
+`ggbounds()` plots each statistic against $M$, together with its upper bound (black curve). It returns a list of three plots ($F_{ST}$, $G'_{ST}$, $D$). The red segment marks the mean of $M$ over loci, up to the bound, and the red dot represents the mean differentiation over loci.
+
+```{r, fig.width = 7, fig.height = 2.5}
+gg <- ggbounds(M = tib$M, FST = tib$FST, GpST = tib$GpST, D = tib$D, K = 47,
+               density_colors = FALSE, mean_style = "bound", mean_linetype = "dotted")
+wrap_plots(gg)
+```
+
+Each point is one locus. At locus F22 (the upper of the two points at the far right, $M = 0.97$), $D$ is much lower than $F_{ST}$ and $G'_{ST}$, because its upper bound is much lower at this $M$. With `normalize = TRUE`, each statistic is divided by its upper bound.
+
+```{r, fig.width = 7, fig.height = 2.5}
+gg_norm <- ggbounds(M = tib$M, FST = tib$FST, GpST = tib$GpST, D = tib$D, K = 47,
+                    normalize = TRUE, density_colors = FALSE, mean_style = "bound", mean_linetype = "dotted")
+wrap_plots(gg_norm)
+```
+
+Once normalised, the three statistics are similar at this locus. The low $D$ for F22 reflected its upper bound rather than a disagreement between the statistics about differentiation at this locus. Normalised values are therefore easier to compare between statistics and between loci with different $M$.
+
+## Pairs of populations (K = 2)
+
+`pairwise_stats()` computes the statistics for every pair of populations at every locus, with the same formulas as `Diff()` applied to the pairs of rows (populations) of the allele frequency matrix. With 47 populations there are 1081 pairs, so 10810 pair-locus combinations.
+
+```{r}
+pw <- pairwise_stats(freq)
+head(pw$estimate[["5F"]])
+pw$overall          # mean over all pairs and loci
+```
+
+When both populations of a pair are fixed for the same allele ($M = 1$), there is no polymorphism and the statistics are undefined (`NA`). These combinations are left out of the means and the plots. Their number is:
+
+```{r}
+pts <- do.call(rbind, pw$estimate)          # all loci in one table
+sum(is.na(pts$value[pts$statistic == "FST"]))
+```
+
+With many points, `ggbounds()` colors each point by the density of points around it.
+
+```{r, fig.width = 8, fig.height = 2.5, warning = FALSE}
+get_pw <- function(s) pts$value[pts$statistic == s]
+gg_pw <- ggbounds(M = get_pw("M"), FST = get_pw("FST"), GpST = get_pw("G'ST"), D = get_pw("D"),
+                  K = 2, mean_style = "bound", mean_linetype = "dotted",
+                  relative_density = FALSE, density_limits = c(0, 5000), show_colorbar = TRUE)
+wrap_plots(gg_pw) + plot_layout(guides = "collect")
+```
+
+## Uncertainty
+
+Bootstrap intervals assess the effect of statistical sampling (a finite number of individuals per population), and the standard error of the mean (SEM) assesses the precision of a mean estimated from a finite number of loci.
+
+### Bootstrap intervals at each locus
+
+`boot_stat()` resamples individuals within each population and returns a 95% percentile interval for each statistic at each locus. We use $B = 100$ to keep the vignette fast; the paper uses $B = 1000$.
+
+```{r}
+set.seed(2021)
+res <- boot_stat(toad_genotypes, stat_fun = Diff, B = 100)
+
+# length of the interval, per locus and statistic
+width <- sapply(res$estimate, function(d) d$value_upper - d$value_lower)
+rownames(width) <- c("M", "FST", "G'ST", "D")
+round(t(width), 3)
+```
+
+A longer interval means a higher uncertainty of the estimate due to the finite number of sampled individuals. Compare the length with the upper bound: when the bound is low, as for $D$ at high $M$, an interval can be short and still cover much of the possible range.
+
+Resampling individuals slightly inflates the statistics, so an interval can lie above the estimate; `value_bias` reports this shift.
+
+For pairs of populations, `boot_pairwise()` does the same for every pair and locus. It takes a few minutes with 1081 pairs and $B = 1000$, so it is not run here:
+
+```{r, eval = FALSE}
+set.seed(2021)
+res_pw <- boot_pairwise(toad_genotypes, B = 1000)
+res_pw$overall      # mean over all pairs and loci, with its interval
+```
+
+### Standard error of the mean over loci
+The mean over loci is useful when the question concerns the populations rather than particular loci, for example to summarise their overall differentiation or to compare pairs of populations: migration and drift affect the whole genome, and each locus gives one observation of their effect. In this case, the SEM indicates how precise the mean is given the number of loci. 
+
+With all populations together, there is one value per locus, and `sem()` gives the SEM of each statistic.
+
+```{r, fig.width = 7, fig.height = 2.5}
+m  <- colMeans(tib)
+e  <- apply(tib, 2, sem)
+se <- data.frame(statistic = c("M", "FST", "G'ST", "D"),
+                 value = m, value_lower = m - e, value_upper = m + e)
+
+gg_se <- ggbounds(M = tib$M, FST = tib$FST, GpST = tib$GpST, D = tib$D, K = 47,
+                  density_colors = FALSE, mean_style = "bound", mean_linetype = "dotted",
+                  ci = se, ci_style = "cross", ci_color = "red", ci_linewidth = 0.6)
+wrap_plots(gg_se)
+```
+
+The red bars show the mean ± SEM.
+
+For pairs of populations, the values at one locus are not independent, because they share the same locus and populations. We therefore use loci, not pairs, as the units: `se_cluster()` computes the SEM from the locus means, weighted by their number of pairs.
+
+```{r}
+pts$locus <- rep(names(pw$estimate), sapply(pw$estimate, nrow))
+se_pw <- do.call(rbind, lapply(c("M", "FST", "G'ST", "D"), function(s) {
+  d <- pts[pts$statistic == s, ]
+  m <- mean(d$value, na.rm = TRUE)
+  e <- se_cluster(d$value, d$locus)
+  data.frame(statistic = s, value = m, value_lower = m - e, value_upper = m + e)
+}))
+se_pw
+```
+
+As above, we pass this table to the `ci` argument of `ggbounds()`:
+
+```{r, fig.width = 8, fig.height = 2.5, warning = FALSE}
+gg_pw_se <- ggbounds(M = get_pw("M"), FST = get_pw("FST"), GpST = get_pw("G'ST"), D = get_pw("D"),
+                     K = 2, mean_style = "bound", mean_linetype = "dotted",
+                     relative_density = FALSE, density_limits = c(0, 5000), show_colorbar = TRUE,
+                     ci = se_pw, ci_style = "cross", ci_color = "red", ci_linewidth = 0.6)
+wrap_plots(gg_pw_se) + plot_layout(guides = "collect")
+```
+
+## References
