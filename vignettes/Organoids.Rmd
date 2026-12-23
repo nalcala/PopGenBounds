@@ -136,6 +136,22 @@ t(sapply(pairs, function(x) round(colMeans(diff_biallelic(ccf3[, x]), na.rm = TR
 
 The two organoid samples differ less from each other than from the tumor. Mutations absent from both populations of a pair have no variation there ($M = 1$): their statistics are `NA` and are left out of the means.
 
+The clusters found by DPClust (column `Cluster`) show which mutations differ. We plot the frequencies in one population against those in another:
+
+```{r, fig.width = 7, fig.height = 3}
+plot_clusters <- function(x, y) {
+  ggplot(data.frame(ccf3, cluster = lcnec4$data$Cluster), aes(.data[[x]], .data[[y]], color = cluster)) +
+    geom_abline(linetype = "dashed", color = "grey50") +
+    geom_point(size = 0.8) +
+    coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+    labs(x = x, y = y) +
+    theme_bw()
+}
+plot_clusters("tumor", "passage1") + plot_clusters("passage1", "passage2") + plot_layout(guides = "collect")
+```
+
+The mutations of cluster 4 are almost absent from the tumor but frequent in both organoid samples. They differentiate the organoids from the tumor, but much less from each other.
+
 ## Comparing tumors
 
 The mean statistics of the two tumors are:
