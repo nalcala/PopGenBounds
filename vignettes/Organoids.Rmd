@@ -1,0 +1,203 @@
+---
+title: "Differentiation at biallelic loci: tumors and their organoids"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{Differentiation at biallelic loci: tumors and their organoids}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(PopGenBounds)
+library(ggplot2)
+library(patchwork)
+```
+
+## Introduction
+
+This vignette shows how to measure genetic differentiation at biallelic loci, using somatic mutations in tumors and in the organoids derived from them.
+
+Patient-derived tumor organoids are three-dimensional cell cultures grown from a sample of a tumor. We treat the parental tumor and its organoids, sampled at successive passages, as $K$ populations of cancer cells. Each mutation is a locus with two alleles (mutated or not), and its frequency in a population is the subclonal fraction: the fraction of cancer cells that carry it. $F_{ST}$, $G'_{ST}$ and $D$ then measure how much the organoids differ genetically from the tumor.
+
+We use data from seven neuroendocrine tumors, each with one or two organoid samples ($K = 2$ or $3$) [@dayton2023]. How the statistics and their upper bounds work is introduced in the toad vignette, `vignette("Toad", package = "PopGenBounds")`.
+
+The scripts that reproduce the figures and tables of @lim2026 are in the `paper_scripts/` folder of the package repository.
+
+## Preparing the data
+
+`organoids_ccf_data` is a list with one table per tumor, containing the results of DPClust, a tool that groups mutations into clones and subclones based on the fraction of cancer cells that carry them.
+
+```{r}
+names(organoids_ccf_data)
+```
+
+We start with SINET8, a tumor with one organoid sample ($K = 2$). Its table has one row per mutation and the following columns:
+
+```{r}
+raw <- organoids_ccf_data$SINET8
+names(raw)
+```
+
+We use three of them, in addition to the position of the mutation (`chr`, `pos`):
+
+- `subclonal.fractions`: the cancer cell fraction (CCF) of the mutation, with one column per population;
+- `DP`: the read depth at the position of the mutation, with one column per population;
+- `Clonal`: whether the mutation is clonal, i.e. present in all cancer cells (`"TRUE"`, `"FALSE"` or `"Uncertain"`).
+
+```{r}
+head(data.frame(chr = raw$chr, pos = raw$pos, subclonal.fractions = raw$subclonal.fractions,
+                DP = raw$DP, Clonal = raw$Clonal), 4)
+```
+
+The CCF is the fraction of cancer cells that carry the mutation. We treat it as an allele frequency: each cancer cell is an individual, and at the locus of the mutation, the mutated allele has frequency CCF and the non-mutated allele has frequency 1 − CCF.
+
+`ccf_prepare()` keeps the mutations we can use to measure differentiation: those classified as subclonal (`Clonal` is `"FALSE"`), and present in at least one population. It also returns the names of the CCF and read depth columns.
+
+```{r}
+sinet8 <- ccf_prepare(raw)
+nrow(sinet8$data)     # number of mutations kept
+
+ccf <- as.matrix(sinet8$data[sinet8$ccf_cols])
+colnames(ccf) <- c("tumor", "organoid")
+head(ccf)
+```
+
+With a CCF table from another tool, skip `ccf_prepare()`: the functions below only need a matrix like `ccf`, with one row per mutation and one column per population. `boot_ccf()` (last section) also needs the read depths.
+
+## Statistics at one locus
+
+`Diff()` needs the frequencies of both alleles, with one row per population. As an example, we take the first mutation of `ccf`.
+
+```{r}
+p <- ccf[1, ]
+freq <- cbind(mutated = p, not_mutated = 1 - p)
+freq
+Diff(freq)
+```
+
+The `value` column holds the statistics, `bound` their upper bounds given $M$ and $K$, and `bound_closeness` the normalised statistics (`value / bound`). This mutation has almost the same frequency in both populations (17%), so there is almost no differentiation and the three statistics are close to 0.
+
+## All loci of a tumor (K = 2)
+
+`diff_biallelic()` applies the same formulas to all mutations at once. It returns one row per mutation, with the statistics and their normalised values (`_norm`), which are divided by the upper bound.
+
+```{r}
+stats <- diff_biallelic(ccf)
+round(head(stats), 3)
+```
+
+`ggbounds()` plots each statistic against $M$ with its upper bound (black curve). Points are colored by the density of points around them, and the red dot is the mean over loci.
+
+```{r, fig.width = 7, fig.height = 2.5, warning = FALSE}
+plot_bounds <- function(stats, K, ...) {
+  gg <- ggbounds(M = stats[, "M"], FST = stats[, "FST"], GpST = stats[, "G'ST"], D = stats[, "D"],
+                 K = K, mean_style = "bound", mean_linetype = "dotted", ...)
+  wrap_plots(gg)
+}
+plot_bounds(stats, K = 2)
+```
+
+With two alleles, one of them always has a mean frequency of at least 0.5, so $M$ is never below 0.5. Many mutations are on the bound: these are the mutations found in only one of the two populations.
+
+With `normalize = TRUE`, each statistic is divided by its upper bound.
+
+```{r, fig.width = 7, fig.height = 2.5, warning = FALSE}
+plot_bounds(stats, K = 2, normalize = TRUE, mean_label = FALSE)
+```
+
+## Three populations (K = 3)
+
+LCNEC4 has two organoid samples, which we call passage 1 and passage 2 in order of time. The functions are the same, with $K = 3$.
+
+```{r, fig.width = 7, fig.height = 2.5, warning = FALSE}
+lcnec4 <- ccf_prepare(organoids_ccf_data$LCNEC4)
+ccf3 <- as.matrix(lcnec4$data[lcnec4$ccf_cols])[, c(1, 3, 2)]   # tumor, earlier passage, later passage
+colnames(ccf3) <- c("tumor", "passage1", "passage2")
+
+stats3 <- diff_biallelic(ccf3)
+plot_bounds(stats3, K = 3)
+```
+
+To see which populations differ, we compute the statistics for each pair by selecting two columns.
+
+```{r}
+pairs <- list(c("tumor", "passage1"), c("tumor", "passage2"), c("passage1", "passage2"))
+names(pairs) <- sapply(pairs, paste, collapse = " - ")
+t(sapply(pairs, function(x) round(colMeans(diff_biallelic(ccf3[, x]), na.rm = TRUE), 3)))
+```
+
+The two organoid samples differ less from each other than from the tumor. Mutations absent from both populations of a pair have no variation there ($M = 1$): their statistics are `NA` and are left out of the means.
+
+## Comparing tumors
+
+The mean statistics of the two tumors are:
+
+```{r}
+round(rbind(SINET8 = colMeans(stats), LCNEC4 = colMeans(stats3)), 3)
+```
+
+The mean $F_{ST}$ of LCNEC4 is three times that of SINET8, but their normalised means are similar. The two tumors differ in $K$ and in $M$, and therefore in their upper bounds, so the raw values can't be compared directly. The normalised values show how differentiated each tumor is relative to the maximum possible.
+
+The same comparison for all seven tumors, ordered by grade (from the least to the most aggressive), shows the mean of each statistic ± its standard error (see the last section), before and after normalisation:
+
+```{r, fig.width = 6.5, fig.height = 3.5}
+tumors <- c("LNET6", "SINET8", "SINET9", "LNET10", "LCNEC3", "LCNEC4", "PANEC1")
+
+means <- do.call(rbind, lapply(tumors, function(x) {
+  prep <- ccf_prepare(organoids_ccf_data[[x]])
+  s <- diff_biallelic(as.matrix(prep$data[prep$ccf_cols]))[, -1]   # all columns except M
+  data.frame(tumor = factor(x, levels = tumors),
+             statistic = factor(sub("_norm", "", colnames(s)), levels = c("FST", "G'ST", "D")),
+             normalised = ifelse(grepl("_norm", colnames(s)), "yes", "no"),
+             mean = colMeans(s, na.rm = TRUE), SEM = apply(s, 2, sem))
+}))
+
+ggplot(means, aes(tumor, mean, color = statistic, linetype = normalised,
+                  group = interaction(statistic, normalised))) +
+  geom_line(linewidth = 0.8) +
+  geom_errorbar(aes(ymin = mean - SEM, ymax = mean + SEM), width = 0.1, linetype = "solid") +
+  geom_point(size = 2) +
+  scale_color_manual(values = c("#C93842", "#2678B3", "#65A856")) +
+  scale_linetype_manual(values = c(no = "dotted", yes = "solid")) +
+  labs(x = NULL, y = "Mean value") +
+  theme_bw()
+```
+
+Before normalisation, the three statistics give different values for the same tumor. Once normalised, they almost coincide: the differences came from their upper bounds. The organoid of LCNEC3 is the most differentiated from its tumor.
+
+## Uncertainty
+
+### Bootstrap intervals at each locus
+
+Subclonal fractions are estimated from a finite number of sequencing reads. `boot_ccf()` assesses the effect of this sampling: it treats the read depth as the sample size, draws new fractions from a binomial distribution, and returns a 95% percentile interval for each statistic at each locus. We use $B = 100$ to keep the vignette fast; the paper uses $B = 1000$.
+
+```{r}
+set.seed(2021)
+res <- boot_ccf(sinet8$data, ccf_cols = sinet8$ccf_cols, dp_cols = sinet8$dp_cols, B = 100)
+
+# median length of the intervals, per statistic
+est <- res$estimate
+width <- est$value_upper - est$value_lower
+statistic <- factor(est$statistic, levels = c("M", "FST", "G'ST", "D"))
+round(tapply(width, statistic, median, na.rm = TRUE), 3)
+```
+
+### Standard error of the mean over loci
+
+`sem()` gives the precision of the mean over loci.
+
+```{r}
+round(data.frame(mean = colMeans(stats), SEM = apply(stats, 2, sem)), 4)
+```
+
+The SEM is small because there are many loci: from 433 to 2871 per tumor in this dataset.
+
+## References
