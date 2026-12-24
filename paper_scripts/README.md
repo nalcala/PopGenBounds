@@ -7,7 +7,7 @@ This folder is part of the repository (and of its Zenodo archive) but not of the
 
 ## How to run
 
-Install PopGenBounds, plus `ggplot2`, `patchwork`, `writexl`, `dplyr`, `tidyr` and `ggpointdensity`. Then, from the package root folder:
+The scripts aren't included in the installed package. Download the repository from [GitHub](https://github.com/nalcala/PopGenBounds) (Code > Download ZIP) and open `PopGenBounds.Rproj` in RStudio. Install PopGenBounds, plus `ggplot2`, `patchwork`, `writexl`, `dplyr`, `tidyr` and `ggpointdensity`. Then, from the root folder of the repository:
 
 ```r
 source("paper_scripts/fig7_toad.R")

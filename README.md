@@ -6,15 +6,15 @@
 
 <!-- badges: end -->
 
-The *PopGenBounds* R package provides functions and visualization to explore diversity and differentiation statistics (FST, Hedrick's G'ST, and Jost's D) with respects to their mathematical bounds as functions of the frequency of the most frequent allele.
+The *PopGenBounds* R package provides functions and visualization to explore diversity and differentiation statistics (FST, Hedrick's G'ST, and Jost's D) with respect to their mathematical bounds as functions of the frequency of the most frequent allele.
 
 ## Installation
 
 You can install this package from GitHub with the following R code:
 
 ``` r
-# install.packages("devtools")
-devtools::install_github("nalcala/PopGenBounds", dependencies = TRUE, build_vignettes = TRUE)
+# install.packages("remotes")
+remotes::install_github("nalcala/PopGenBounds", dependencies = TRUE, build_vignettes = TRUE)
 ```
 
 ## Tutorials

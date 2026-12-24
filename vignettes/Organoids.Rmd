@@ -29,7 +29,7 @@ Patient-derived tumor organoids are three-dimensional cell cultures grown from a
 
 We use data from seven neuroendocrine tumors, each with one or two organoid samples ($K = 2$ or $3$) [@dayton2023]. How the statistics and their upper bounds work is introduced in the toad vignette, `vignette("Toad", package = "PopGenBounds")`.
 
-The scripts that reproduce the figures and tables of @lim2026 are in the `paper_scripts/` folder of the package repository.
+The scripts that reproduce the figures and tables of @lim2026 are in the [`paper_scripts/`](https://github.com/nalcala/PopGenBounds/tree/main/paper_scripts) folder of the package repository on GitHub.
 
 ## Preparing the data
 

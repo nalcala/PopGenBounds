@@ -29,7 +29,7 @@ The range of values each statistic can take depends on the frequency of the most
 
 As an example, we use microsatellite genotypes of the yellow-bellied toad (*Bombina variegata*), from 47 populations genotyped at 10 loci [@prohl2021]. We compute the statistics for all populations together ($K = 47$) and for each pair of populations ($K = 2$), and estimate their uncertainty by bootstrap.
 
-The scripts that reproduce the figures and tables of @lim2026 are in the `paper_scripts/` folder of the package repository.
+The scripts that reproduce the figures and tables of @lim2026 are in the [`paper_scripts/`](https://github.com/nalcala/PopGenBounds/tree/main/paper_scripts) folder of the package repository on GitHub.
 
 ## From genotypes to allele frequencies
 
