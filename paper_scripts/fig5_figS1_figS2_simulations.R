@@ -22,7 +22,7 @@ plot_density <- function(Ktmp, s) {
     geom_pointdensity() +
     geom_line(data = dashed(Ktmp, s), aes(x = M, y = y), linetype = "dashed") +
     geom_line(data = bounds %>% filter(K == Ktmp, stat == s), aes(x = M, y = y)) +
-    geom_point(data = means, aes(x = M_mean, y = y), col = "red", size = 3, stroke = 2) +
+    geom_point(data = means, aes(x = M_mean, y = y), col = "red", shape = 16, size = 3, stroke = 2) +
     geom_segment(data = means, aes(x = M_mean, xend = M_mean, y = 0, yend = bound), col = "red", linewidth = 1) +
     geom_errorbar(data = means, aes(x = M_mean, y = y, ymin = y - y_sd, ymax = y + y_sd),
                   width = 0.08, linewidth = 0.8, col = "gold2") +
