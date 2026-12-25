@@ -49,11 +49,6 @@ The bootstrap results (B = 1000, `set.seed(2021)`) are saved in `results/`, so t
 
 `results/simulation_results.csv` has one row per replicate: K, 4Nmu, 4Nm, HS, HT, FST, GpST (G'ST), D and M (1,000 replicates per combination, 100 sequences per subpopulation).
 
-- `simulations.R` runs the simulations with MS (package `phyclust`). It is slow, and writes to `output/simulations/`, not to `results/`.
-- `simulations_K40.R` runs only the two largest combinations (K = 40, 4Nmu = 10, 4Nm = 0.1 and 1), in parallel and with seeds (about 1 hour). The saved rows for these two combinations come from this script.
-- `simulation_functions.R` holds the functions used by both.
-- `simulations.R` sets no random seed, so a rerun doesn't give exactly the saved values of the other combinations.
-
 ## Data
 
 - Toad microsatellites: `toad_genotypes` (Pröhl et al. 2021, doi:10.1007/s10592-021-01350-5).
